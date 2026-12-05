@@ -119,13 +119,22 @@ a:hover{text-decoration-color:var(--ink)}
 .post-head h1{margin:0;font-size:clamp(31px,3.5vw,44px);font-weight:400;line-height:1.1;
   letter-spacing:-.02em;text-wrap:balance}
 .post-credits{font-family:var(--sans);display:grid;grid-template-columns:max-content minmax(0,1fr);
-  gap:8px 18px;align-items:baseline;margin:8px 0 0}
-.post-credits dt{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
-.post-credits dd{margin:0;font-size:14px;line-height:1.55;color:var(--ink)}
+  gap:10px 18px;align-items:start;margin:8px 0 0}
+.post-credits dt{font-size:11px;line-height:1.4;padding-top:6px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.post-credits dd{margin:0;font-size:17px;line-height:1.6;color:var(--ink)}
 .post-credits sup{font-size:.7em;line-height:0;color:var(--muted);margin-left:1px}
-.post-credits .note{color:var(--muted)}
-.post-credits dd.authors{font-size:17.5px;line-height:1.7}
-.author{white-space:nowrap}
+.post-credits .note{color:var(--muted);font-size:14px}
+.post-credits dd.authors{line-height:1.7}
+.post-credits .icon-line{display:flex;align-items:flex-start;gap:9px}
+.post-credits .icon-line .row-icon,.post-credits .icon-line .link-icon{margin-top:2px}
+.post-credits .icon-line .link-icon{margin-top:4px}
+.row-icon{flex:none;display:block;width:24px;height:24px;border-radius:5px;background:#fff;
+  box-shadow:0 0 0 1px var(--line)}
+.links{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px}
+.post-credits .links a{display:inline-flex;align-items:center;gap:8px;margin:0}
+.link-icon{flex:none;display:block;width:20px;height:20px}
+.link-icon.mail{color:var(--muted)}
+.author,.nowrap{white-space:nowrap}
 .authors a{text-decoration-color:var(--line);text-underline-offset:5px}
 .authors a:hover{text-decoration-color:var(--ink)}
 .affils{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 6px;padding:0;list-style:none}
@@ -134,8 +143,6 @@ a:hover{text-decoration-color:var(--ink)}
   box-shadow:0 0 0 1px var(--line);object-fit:contain;padding:1px}
 .affil-icon.cover{object-fit:cover;padding:0}
 .affils sup{margin-left:0;margin-right:1px}
-.links a{margin-right:16px;white-space:nowrap}
-
 /* Rail */
 .post-rail{grid-column:1;grid-row:2;position:sticky;top:32px;font-family:var(--sans);font-size:12px;
   line-height:1.4;max-height:calc(100vh - 64px);overflow:auto}
@@ -324,7 +331,8 @@ sup.cite a:hover{color:var(--ink)}
   .post-body{font-size:15px}
   .post-credits{grid-template-columns:1fr;gap:2px}
   .post-credits dd{margin-bottom:8px}
-  .post-credits dd.authors{font-size:16px}
+  .post-credits dd{font-size:16px}
+  .post-credits dt{padding-top:0}
   .chart-grid{grid-template-columns:1fr}
   .subfigs.lengths{grid-template-columns:1fr 1fr}
   .statecard{margin-left:0}
@@ -393,20 +401,20 @@ sup.cite a:hover{color:var(--ink)}
         <li><img class="affil-icon cover" src="assets/affil_ucsd.png" width="24" height="24" alt=""><span><sup>1</sup>UC San Diego</span></li>
         <li><img class="affil-icon" src="assets/affil_kuleuven.png" width="24" height="24" alt=""><span><sup>2</sup>KU Leuven</span></li>
         <li><img class="affil-icon" src="assets/affil_uic.png" width="24" height="24" alt=""><span><sup>3</sup>University of Illinois Chicago</span></li>
-        <li><svg class="affil-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#BA0C2F"/><text x="24" y="29" text-anchor="middle" font-family="IBM Plex Sans,Arial,sans-serif" font-size="14" font-weight="700" fill="#fff">OSU</text></svg><span><sup>4</sup>The Ohio State University</span></li>
-        <li><svg class="affil-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#002D72"/><text x="24" y="29" text-anchor="middle" font-family="IBM Plex Sans,Arial,sans-serif" font-size="14" font-weight="700" fill="#fff">JHU</text></svg><span><sup>5</sup>Johns Hopkins University</span></li>
+        <li><img class="affil-icon" src="assets/affil_osu.png" width="24" height="24" alt=""><span><sup>4</sup>The Ohio State University</span></li>
+        <li><img class="affil-icon" src="assets/affil_jhu.png" width="24" height="24" alt=""><span><sup>5</sup>Johns Hopkins University</span></li>
       </ul>
       <span class="note">* Equal contribution &nbsp;·&nbsp; † Work done while visiting UC San Diego &nbsp;·&nbsp; ‡ Corresponding author</span></dd>
     <dt>Venue</dt>
-    <dd>NeurIPS 2026 Workshop on BiAlign: Dynamic Alignment in Human-AI Coupled Systems (non-archival)</dd>
+    <dd class="icon-line"><img class="row-icon" src="assets/venue_bialign.png" width="24" height="24" alt=""><span>NeurIPS 2026 Workshop on BiAlign: Dynamic Alignment in Human-AI Coupled Systems <span class="nowrap">(non-archival)</span></span></dd>
     <dt>Links</dt>
     <dd class="links">
-      <a href="https://arxiv.org/abs/2609.15972">arXiv:2609.15972</a>
-      <a href="https://github.com/wannabeyourfriend/mind2dialogue">Code</a>
-      <a href="https://huggingface.co/datasets/wannabeyourfriend-hf/mind2dialogue">Dataset</a>
+      <a href="https://arxiv.org/abs/2609.15972"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#B31B1B" d="M3.8423 0a1.0037 1.0037 0 0 0-.922.6078c-.1536.3687-.0438.6275.2938 1.1113l6.9185 8.3597-1.0223 1.1058a1.0393 1.0393 0 0 0 .003 1.4229l1.2292 1.3135-5.4391 6.4444c-.2803.299-.4538.823-.2971 1.1986a1.0253 1.0253 0 0 0 .9585.635.9133.9133 0 0 0 .6891-.3405l5.783-6.126 7.4902 8.0051a.8527.8527 0 0 0 .6835.2597.9575.9575 0 0 0 .8777-.6138c.1577-.377-.017-.7502-.306-1.1407l-7.0518-8.3418 1.0632-1.13a.9626.9626 0 0 0 .0089-1.3165L4.6336.4639s-.3733-.4535-.768-.463zm0 .272h.0166c.2179.0052.4874.2715.5644.3639l.005.006.0052.0055 10.169 10.9905a.6915.6915 0 0 1-.0072.945l-1.0666 1.133-1.4982-1.7724-8.5994-10.39c-.3286-.472-.352-.6183-.2592-.841a.7307.7307 0 0 1 .6704-.4401Zm14.341 1.5701a.877.877 0 0 0-.6554.2418l-5.6962 6.1584 1.6944 1.8319 5.3089-6.5138c.3251-.4335.479-.6603.3247-1.0292a1.1205 1.1205 0 0 0-.9763-.689zm-7.6557 12.2823 1.3186 1.4135-5.7864 6.1295a.6494.6494 0 0 1-.4959.26.7516.7516 0 0 1-.706-.4669c-.1119-.2682.0359-.6864.2442-.9083l.0051-.0055.0047-.0055z"/></svg>arXiv:2609.15972</a>
+      <a href="https://github.com/wannabeyourfriend/mind2dialogue"><svg class="link-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Code</a>
+      <a href="https://huggingface.co/datasets/wannabeyourfriend-hf/mind2dialogue"><img class="link-icon" src="assets/link_hf.png" width="20" height="20" alt="">Dataset</a>
     </dd>
     <dt>Contact</dt>
-    <dd><a href="mailto:wang-zx23@mails.tsinghua.edu.cn">wang-zx23@mails.tsinghua.edu.cn</a>, <a href="mailto:zhenwang.work@gmail.com">zhenwang.work@gmail.com</a></dd>
+    <dd class="icon-line"><svg class="link-icon mail" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3 5.5h18v13H3z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="m3.5 6 8.5 7 8.5-7"/></svg><span><a href="mailto:wang-zx23@mails.tsinghua.edu.cn">wang-zx23@mails.tsinghua.edu.cn</a>, <a href="mailto:zhenwang.work@gmail.com">zhenwang.work@gmail.com</a></span></dd>
   </dl>
 </header>
 
