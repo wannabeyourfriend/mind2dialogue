@@ -124,7 +124,16 @@ a:hover{text-decoration-color:var(--ink)}
 .post-credits dd{margin:0;font-size:14px;line-height:1.55;color:var(--ink)}
 .post-credits sup{font-size:.7em;line-height:0;color:var(--muted);margin-left:1px}
 .post-credits .note{color:var(--muted)}
+.post-credits dd.authors{font-size:17.5px;line-height:1.7}
 .author{white-space:nowrap}
+.authors a{text-decoration-color:var(--line);text-underline-offset:5px}
+.authors a:hover{text-decoration-color:var(--ink)}
+.affils{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 6px;padding:0;list-style:none}
+.affils li{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.affil-icon{flex:none;display:block;width:24px;height:24px;border-radius:50%;background:#fff;
+  box-shadow:0 0 0 1px var(--line);object-fit:contain;padding:1px}
+.affil-icon.cover{object-fit:cover;padding:0}
+.affils sup{margin-left:0;margin-right:1px}
 .links a{margin-right:16px;white-space:nowrap}
 
 /* Rail */
@@ -315,6 +324,7 @@ sup.cite a:hover{color:var(--ink)}
   .post-body{font-size:15px}
   .post-credits{grid-template-columns:1fr;gap:2px}
   .post-credits dd{margin-bottom:8px}
+  .post-credits dd.authors{font-size:16px}
   .chart-grid{grid-template-columns:1fr}
   .subfigs.lengths{grid-template-columns:1fr 1fr}
   .statecard{margin-left:0}
@@ -357,28 +367,35 @@ sup.cite a:hover{color:var(--ink)}
   <dl class="post-credits">
     <dt>Authors</dt>
     <dd class="authors">
-      <span class="author">Zixuan Wang<sup>1*†</sup></span>,
-      <span class="author">Yufan Zhou<sup>2*</sup></span>,
-      <span class="author">Jinzhou Tang<sup>1*</sup></span>,
+      <span class="author"><a href="https://wannabeyourfriend.github.io/">Zixuan Wang</a><sup>1*†</sup></span>,
+      <span class="author"><a href="https://thzva.github.io/homepage/">Yufan Zhou</a><sup>2*</sup></span>,
+      <span class="author"><a href="https://tangjzh.github.io/">Jinzhou Tang</a><sup>1*</sup></span>,
       <span class="author">Xinle Yu<sup>1</sup></span>,
       <span class="author">Chengjun Wu<sup>1</sup></span>,
-      <span class="author">Lyumanshan Ye<sup>1</sup></span>,
-      <span class="author">Zhaoxiang Feng<sup>1</sup></span>,
-      <span class="author">Letian Peng<sup>1</sup></span>,
+      <span class="author"><a href="https://lyumanshanye.github.io/homepage/">Lyumanshan Ye</a><sup>1</sup></span>,
+      <span class="author"><a href="https://aaronzhfeng.github.io/">Zhaoxiang Feng</a><sup>1</sup></span>,
+      <span class="author"><a href="https://komeijiforce.github.io/">Letian Peng</a><sup>1</sup></span>,
       <span class="author">Adyasha Patra<sup>1</sup></span>,
-      <span class="author">Fan Bai<sup>5</sup></span>,
+      <span class="author"><a href="https://bflashcp3f.github.io/">Fan Bai</a><sup>5</sup></span>,
       <span class="author">Enze Ma<sup>3</sup></span>,
       <span class="author">Zhengding Hu<sup>1</sup></span>,
-      <span class="author">Jianyang Gu<sup>4</sup></span>,
+      <span class="author"><a href="https://vimar-gu.github.io/">Jianyang Gu</a><sup>4</sup></span>,
       <span class="author">Zhao Wang<sup>1</sup></span>,
-      <span class="author">Yufei Ding<sup>1</sup></span>,
-      <span class="author">Jingbo Shang<sup>1</sup></span>,
-      <span class="author">Tianmin Shu<sup>5</sup></span>,
-      <span class="author">Zhiting Hu<sup>1</sup></span>,
-      <span class="author">Zhen Wang<sup>1‡</sup></span>
+      <span class="author"><a href="https://yufeiding.ucsd.edu/people/prof-yufei-ding">Yufei Ding</a><sup>1</sup></span>,
+      <span class="author"><a href="https://shangjingbo1226.github.io/">Jingbo Shang</a><sup>1</sup></span>,
+      <span class="author"><a href="https://www.tshu.io/">Tianmin Shu</a><sup>5</sup></span>,
+      <span class="author"><a href="https://zhiting.ucsd.edu/">Zhiting Hu</a><sup>1</sup></span>,
+      <span class="author"><a href="https://zhenwang9102.github.io/">Zhen Wang</a><sup>1‡</sup></span>
     </dd>
     <dt>Affiliations</dt>
-    <dd><sup>1</sup>UC San Diego &nbsp; <sup>2</sup>KU Leuven &nbsp; <sup>3</sup>University of Illinois Chicago &nbsp; <sup>4</sup>The Ohio State University &nbsp; <sup>5</sup>Johns Hopkins University<br>
+    <dd>
+      <ul class="affils">
+        <li><img class="affil-icon cover" src="assets/affil_ucsd.png" width="24" height="24" alt=""><span><sup>1</sup>UC San Diego</span></li>
+        <li><img class="affil-icon" src="assets/affil_kuleuven.png" width="24" height="24" alt=""><span><sup>2</sup>KU Leuven</span></li>
+        <li><img class="affil-icon" src="assets/affil_uic.png" width="24" height="24" alt=""><span><sup>3</sup>University of Illinois Chicago</span></li>
+        <li><svg class="affil-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#BA0C2F"/><text x="24" y="29" text-anchor="middle" font-family="IBM Plex Sans,Arial,sans-serif" font-size="14" font-weight="700" fill="#fff">OSU</text></svg><span><sup>4</sup>The Ohio State University</span></li>
+        <li><svg class="affil-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#002D72"/><text x="24" y="29" text-anchor="middle" font-family="IBM Plex Sans,Arial,sans-serif" font-size="14" font-weight="700" fill="#fff">JHU</text></svg><span><sup>5</sup>Johns Hopkins University</span></li>
+      </ul>
       <span class="note">* Equal contribution &nbsp;·&nbsp; † Work done while visiting UC San Diego &nbsp;·&nbsp; ‡ Corresponding author</span></dd>
     <dt>Venue</dt>
     <dd>NeurIPS 2026 Workshop on BiAlign: Dynamic Alignment in Human-AI Coupled Systems (non-archival)</dd>
