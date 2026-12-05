@@ -3,131 +3,834 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mind2Dialogue: Training Human-Aware Language Models by Simulating User Mental States</title>
-<meta name="description" content="Mind2Dialogue trains human-aware language models by simulating user mental states. Synthetic conversations, dataset taxonomy, and evaluation results from the paper.">
+<title>Mind2Dialogue: Training Human-Aware Language Models through Shared-State User Simulation</title>
+<meta name="description" content="Mind2Dialogue shows an Oracle assistant the evolving simulated state behind each user message and distills its responses into students that never see the state. Training on M2D-Corpus improves every reported personalization metric for Qwen2.5-7B, Llama-3.1-8B and OLMo-3-7B, with gains that grow with the amount of simulated data.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Mind2Dialogue: Training Human-Aware Language Models through Shared-State User Simulation">
+<meta property="og:description" content="Shared-state user simulation turns simulated user mental states into privileged supervision for human-aware language models.">
+<meta property="og:url" content="https://wannabeyourfriend.github.io/mind2dialogue/">
+<meta property="og:image" content="https://wannabeyourfriend.github.io/mind2dialogue/assets/overview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://wannabeyourfriend.github.io/mind2dialogue/">
 <meta name="citation_title" content="Mind2Dialogue: Training Human-Aware Language Models by Simulating User Mental States">
-<meta name="citation_author" content="Zixuan Wang">
-<meta name="citation_author" content="Yufan Zhou">
-<meta name="citation_author" content="Jinzhou Tang">
-<meta name="citation_author" content="Xinle Yu">
-<meta name="citation_author" content="Chengjun Wu">
-<meta name="citation_author" content="Lyumanshan Ye">
-<meta name="citation_author" content="Zhaoxiang Feng">
-<meta name="citation_author" content="Letian Peng">
-<meta name="citation_author" content="Adyasha Patra">
-<meta name="citation_author" content="Fan Bai">
-<meta name="citation_author" content="Enze Ma">
-<meta name="citation_author" content="Zhengding Hu">
-<meta name="citation_author" content="Jianyang Gu">
-<meta name="citation_author" content="Zhao Wang">
-<meta name="citation_author" content="Yufei Ding">
-<meta name="citation_author" content="Jingbo Shang">
-<meta name="citation_author" content="Tianmin Shu">
-<meta name="citation_author" content="Zhiting Hu">
-<meta name="citation_author" content="Zhen Wang">
+<meta name="citation_author" content="Wang, Zixuan">
+<meta name="citation_author" content="Zhou, Yufan">
+<meta name="citation_author" content="Tang, Jinzhou">
+<meta name="citation_author" content="Yu, Xinle">
+<meta name="citation_author" content="Wu, Chengjun">
+<meta name="citation_author" content="Ye, Lyumanshan">
+<meta name="citation_author" content="Feng, Zhaoxiang">
+<meta name="citation_author" content="Peng, Letian">
+<meta name="citation_author" content="Patra, Adyasha">
+<meta name="citation_author" content="Bai, Fan">
+<meta name="citation_author" content="Ma, Enze">
+<meta name="citation_author" content="Hu, Zhengding">
+<meta name="citation_author" content="Gu, Jianyang">
+<meta name="citation_author" content="Wang, Zhao">
+<meta name="citation_author" content="Ding, Yufei">
+<meta name="citation_author" content="Shang, Jingbo">
+<meta name="citation_author" content="Shu, Tianmin">
+<meta name="citation_author" content="Hu, Zhiting">
+<meta name="citation_author" content="Wang, Zhen">
 <meta name="citation_publication_date" content="2026/09/14">
 <meta name="citation_arxiv_id" content="2609.15972">
-<meta name="citation_pdf_url" content="https://arxiv.org/pdf/2609.15972v1">
-<meta name="citation_abstract_html_url" content="https://arxiv.org/abs/2609.15972v1">
-<link rel="canonical" href="https://wannabeyourfriend.github.io/mind2dialogue/">
-<meta property="og:title" content="Mind2Dialogue: Training Human-Aware Language Models by Simulating User Mental States">
-<meta property="og:type" content="website">
-<meta property="og:image" content="https://wannabeyourfriend.github.io/mind2dialogue/assets/overview.png">
-<meta property="og:url" content="https://wannabeyourfriend.github.io/mind2dialogue/">
+<meta name="citation_pdf_url" content="https://arxiv.org/pdf/2609.15972">
+<meta name="citation_abstract_html_url" content="https://arxiv.org/abs/2609.15972">
+<script>try{var t=localStorage.getItem('m2d-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23171717'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='17' fill='%23F7F7F5' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-:root{color-scheme:light;--ink:#202329;--muted:#727780;--line:#e5e7eb;--accent:#32665d}
-*{box-sizing:border-box}
-body{margin:0;background:#fff;color:var(--ink);font:15px/1.6 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
-main{max-width:944px;margin:auto;padding:0 32px}
-a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
-a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
-.skip{position:fixed;top:8px;left:8px;padding:8px;background:#fff;transform:translateY(-160%)}.skip:focus{transform:none}
-header{text-align:center;padding:62px 0 36px}
-h1{max-width:870px;margin:0 auto 24px;font-size:clamp(26px,3.5vw,36px);font-weight:600;line-height:1.23;letter-spacing:-1px;text-wrap:balance}
-h1 .name{font-weight:750}
-.authors{display:flex;justify-content:center;flex-wrap:wrap;gap:3px 13px;max-width:870px;margin:auto;font-size:13px;line-height:1.7}
-.authors span{white-space:nowrap}.authors sup{font-size:9px;padding-left:2px;color:var(--muted)}
-.affiliations{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 13px;margin:14px auto 0;color:var(--muted);font-size:10.5px}
-.credits{font-size:10.5px;color:var(--muted);margin:7px 0 0}
-.resources{display:flex;justify-content:center;gap:29px;margin:24px 0 0;font-size:14px;font-weight:600}
-.resources a{color:var(--ink);border-bottom:1px solid #9fa9a6;padding-bottom:3px}.resources a:hover{text-decoration:none;color:var(--accent);border-color:var(--accent)}
-section{border-top:1px solid var(--line);padding:28px 0 32px}
-.section-heading{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:18px}
-h2{margin:0;font-size:19px;line-height:1.3;font-weight:600;letter-spacing:-.35px}
-.section-heading a{font-size:11px;color:var(--muted)}
-figure{margin:0}figure>a{display:block}img{display:block;width:100%;height:auto}
-.taxonomy-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
-.taxon{text-align:center;color:var(--ink)}
-.disc{display:block;position:relative;width:100%;aspect-ratio:1;overflow:hidden;clip-path:circle(48% at 50% 50%)}
-.disc img{position:absolute;max-width:none;width:var(--image-width);left:var(--image-left);top:var(--image-top);height:auto}
-.disc.scenarios{--image-width:444.444%;--image-left:-187.963%;--image-top:-18.519%}
-.disc.personas{--image-width:342.857%;--image-left:-122%;--image-top:-15.714%}
-.disc.behaviors{--image-width:205.128%;--image-left:-51.966%;--image-top:-11.966%}
-.taxon-label{display:block;font-size:12px;font-weight:500;margin-top:9px}
-figcaption{max-width:820px;margin:15px auto 0;font-size:12px;color:var(--muted);line-height:1.65}
-.citation{border-top:1px solid var(--line);padding:20px 0}
-summary{cursor:pointer;width:fit-content;font-size:13px;font-weight:500}
-.bib{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;color:#5d636c;margin:18px 0 0}
-footer{display:flex;justify-content:space-between;gap:16px;padding:12px 0 28px;font-size:11px;color:var(--muted)}footer a{color:var(--muted)}
-@media(max-width:600px){main{padding:0 20px}header{padding:36px 0 28px}h1{letter-spacing:-.6px;margin-bottom:21px}.authors{font-size:11.5px;gap:5px 10px}.affiliations,.credits{font-size:10px}.resources{margin-top:20px;gap:27px}.taxonomy-grid{gap:12px}.taxon-label{font-size:10px}section{padding:24px 0}h2{font-size:18px}figcaption{font-size:11px}footer{flex-direction:column;gap:4px}}
-@media print{.skip,.resources{display:none}header{padding-top:0}section{break-inside:avoid}}
+:root{
+  --ground:#F7F7F5; --raised:#FCFCFA; --ink:#171717; --muted:#575757; --faint:#6A6A6A;
+  --line:#DADAD6; --ghost:#B5B5B0; --link-line:#8A8A8A; --tint:rgba(0,0,0,.04);
+  --accent:#176F67; --focus:#0B6FC2; --pos:#1D6B3A; --neg:#A3362B; --strong:600;
+  --fig-blend:multiply; --fig-bg:transparent; --fig-pad:0px;
+  --s1:#257DE0; --s2:#F47230; --s3:#00B894; --grid:#E4E4E0;
+  --base-dot:#6AABF1; --ours-dot:#1757AC; --connector:#C9C9C4;
+  --user-bg:#F6F2E4; --user-line:#DED6B9; --user-label:#6F632E;
+  --oracle-bg:#EFEDF6; --oracle-line:#D9D3EB; --oracle-label:#5D508F;
+  --state-bg:#FBF7E9; --state-line:#C8AD60; --state-ink:#4A4432; --state-label:#665A2E;
+  --logo-filter:none; color-scheme:light;
+  --serif:"EB Garamond","Iowan Old Style","Times New Roman",serif;
+  --sans:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --gutter:clamp(20px,3vw,40px); --content:1040px; --column:860px; --measure:780px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --ground:#151515; --raised:#1B1B1B; --ink:#F0F0F0; --muted:#B3B3B3; --faint:#8C8C8C;
+  --line:#2F2F2F; --ghost:#555; --link-line:#707070; --tint:rgba(255,255,255,.05);
+  --accent:#75D5C9; --focus:#8BC8FF; --pos:#71D394; --neg:#F08A7E;
+  --fig-blend:normal; --fig-bg:#EFEFEC; --fig-pad:10px;
+  --s1:#338CED; --s2:#E76624; --s3:#00A888; --grid:#2A2A2A;
+  --base-dot:#1757AC; --ours-dot:#84B9F3; --connector:#4A4A4A;
+  --user-bg:#262418; --user-line:#4F4930; --user-label:#DBC96B;
+  --oracle-bg:#221F30; --oracle-line:#46405D; --oracle-label:#C7B9EF;
+  --state-bg:#27241A; --state-line:#665B2F; --state-ink:#EEE6C7; --state-label:#E5CA61;
+  --logo-filter:brightness(0) invert(1); color-scheme:dark;
+}}
+:root[data-theme=dark]{
+  --ground:#151515; --raised:#1B1B1B; --ink:#F0F0F0; --muted:#B3B3B3; --faint:#8C8C8C;
+  --line:#2F2F2F; --ghost:#555; --link-line:#707070; --tint:rgba(255,255,255,.05);
+  --accent:#75D5C9; --focus:#8BC8FF; --pos:#71D394; --neg:#F08A7E;
+  --fig-blend:normal; --fig-bg:#EFEFEC; --fig-pad:10px;
+  --s1:#338CED; --s2:#E76624; --s3:#00A888; --grid:#2A2A2A;
+  --base-dot:#1757AC; --ours-dot:#84B9F3; --connector:#4A4A4A;
+  --user-bg:#262418; --user-line:#4F4930; --user-label:#DBC96B;
+  --oracle-bg:#221F30; --oracle-line:#46405D; --oracle-label:#C7B9EF;
+  --state-bg:#27241A; --state-line:#665B2F; --state-ink:#EEE6C7; --state-label:#E5CA61;
+  --logo-filter:brightness(0) invert(1); color-scheme:dark;
+}
+*,:before,:after{box-sizing:border-box}
+html{scrollbar-gutter:stable;min-width:320px;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:var(--ground);color:var(--ink);font-family:var(--serif);
+  font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+::selection{background:var(--ink);color:var(--ground)}
+a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--link-line)}
+a:hover{text-decoration-color:var(--ink)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.skip-link{position:absolute;z-index:100;top:-80px;left:10px;padding:8px 14px;
+  border:1px solid var(--line);background:var(--raised);font:500 13px/1.2 var(--sans)}
+.skip-link:focus{top:10px}
+
+/* Top bar */
+.top{width:min(calc(var(--content) + 2 * var(--gutter)),100%);min-height:76px;margin:0 auto;
+  padding:0 var(--gutter);display:flex;align-items:center;gap:28px}
+.brand{display:flex;align-items:center;gap:14px;margin-right:auto;text-decoration:none}
+.brand img{display:block;height:21px;width:auto;filter:var(--logo-filter)}
+.brand .bar{width:1px;height:20px;background:var(--line)}
+.wordmark{font-family:var(--serif);font-size:20px;font-weight:500;letter-spacing:-.01em}
+.nav{font-family:var(--sans);font-size:13px;display:flex;gap:24px}
+.nav a{color:var(--muted);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.theme-btn{background:none;border:0;padding:6px 2px;color:var(--muted);cursor:pointer;
+  font:400 12px/1 var(--mono);letter-spacing:.04em;min-width:36px;text-align:right}
+.theme-btn:hover{color:var(--ink)}
+
+/* Page grid: rail | content */
+.post-page{width:min(calc(var(--content) + 2 * var(--gutter)),100%);margin:0 auto;
+  padding:clamp(40px,6vw,72px) var(--gutter) clamp(80px,10vw,128px)}
+.post{display:grid;grid-template-columns:minmax(118px,136px) minmax(0,var(--column));
+  gap:36px clamp(28px,3vw,44px);align-items:start}
+
+/* Head */
+.post-head{grid-column:2;grid-row:1;display:grid;gap:16px;padding-bottom:28px;border-bottom:1px solid var(--line)}
+.post-head h1{margin:0;font-size:clamp(31px,3.5vw,44px);font-weight:400;line-height:1.1;
+  letter-spacing:-.02em;text-wrap:balance}
+.post-credits{font-family:var(--sans);display:grid;grid-template-columns:max-content minmax(0,1fr);
+  gap:8px 18px;align-items:baseline;margin:8px 0 0}
+.post-credits dt{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.post-credits dd{margin:0;font-size:14px;line-height:1.55;color:var(--ink)}
+.post-credits sup{font-size:.7em;line-height:0;color:var(--muted);margin-left:1px}
+.post-credits .note{color:var(--muted)}
+.author{white-space:nowrap}
+.links a{margin-right:16px;white-space:nowrap}
+
+/* Rail */
+.post-rail{grid-column:1;grid-row:2;position:sticky;top:32px;font-family:var(--sans);font-size:12px;
+  line-height:1.4;max-height:calc(100vh - 64px);overflow:auto}
+.post-rail>p{margin:0 0 16px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.post-rail ol{list-style:none;margin:0;padding:0}
+.post-rail>ol{padding-left:16px}
+.post-rail li+li{margin-top:10px}
+.post-rail a{display:block;position:relative;color:var(--muted);text-decoration:none;transition:color .16s ease-out}
+.post-rail a:hover,.post-rail a[aria-current]{color:var(--ink)}
+.post-rail .rail-group>a:before{content:"";position:absolute;top:6px;left:-14px;width:4px;height:4px;
+  border-radius:50%;background:var(--ghost)}
+.post-rail .rail-group.is-open>a:before{background:var(--accent)}
+.rail-subs{display:grid;grid-template-rows:0fr;visibility:hidden;
+  transition:grid-template-rows .3s cubic-bezier(.19,1,.22,1),visibility .3s}
+.rail-group.is-open .rail-subs{grid-template-rows:1fr;visibility:visible}
+.rail-subs>ol{min-height:0;overflow:hidden;padding:0 0 0 10px}
+.post-rail .rail-subs li{margin-top:7px}
+.rail-subs a{color:var(--faint)}
+
+/* Body */
+.post-body{grid-column:2;grid-row:2;min-width:0;font-family:var(--sans);font-size:15.5px;line-height:1.68}
+.post-body>section>*{max-width:var(--measure)}
+.post-body section+section{margin-top:64px}
+.post-body [id]{scroll-margin-top:28px}
+.post-body h2,.post-body h3{font-family:var(--serif);font-size:26px;font-weight:400;line-height:1.2;
+  letter-spacing:-.01em;text-wrap:balance}
+.post-body h2{margin:0 0 14px}
+.post-body h3{margin:46px 0 12px}
+.post-body h2+h3{margin-top:12px}
+.post-body p{margin:0 0 14px;text-wrap:pretty}
+.post-body strong{font-weight:var(--strong);color:var(--ink)}
+.post-body i, .post-body em{font-style:italic}
+.post-body code{font-family:var(--mono);font-size:.86em}
+.m2d{white-space:nowrap}
+sup.cite{font-size:.7em;line-height:0;vertical-align:super}
+sup.cite a{color:var(--muted);text-decoration:none;padding:0 1px}
+sup.cite a:hover{color:var(--ink)}
+
+/* Figures */
+.post-figure{position:relative;margin:28px 0 34px;padding:0}
+.post-figure a{display:block}
+.post-figure img{display:block;width:100%;height:auto;mix-blend-mode:var(--fig-blend);
+  background:var(--fig-bg);padding:var(--fig-pad);border-radius:6px}
+.post-figure figcaption{max-width:var(--measure);margin-top:14px;font-size:13.5px;line-height:1.55;color:var(--muted)}
+.post-figure figcaption b,.table-foot b{font-weight:var(--strong);color:var(--ink)}
+.post-body>section>.post-figure.wide{max-width:none;
+  width:min(1000px,calc(100% + max(0px,(100vw - var(--content)) / 2 - 120px)))}
+.subfigs{display:grid;gap:20px 24px;align-items:end}
+.subfigs.taxonomy{grid-template-columns:1.62fr 1fr}
+.subfigs.personas{grid-template-columns:1.95fr 1.74fr}
+.subfigs.lengths{grid-template-columns:repeat(3,minmax(0,1fr))}
+.subfig{margin:0;min-width:0}
+.subfig .sublabel{margin:8px 0 0;font-size:12.5px;line-height:1.4;color:var(--muted);text-align:center}
+
+/* Charts */
+.chart-legend{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 14px;font-size:12.5px;color:var(--muted)}
+.chart-legend .key{display:inline-flex;align-items:center;gap:7px}
+.chart-legend svg{flex:none;overflow:visible}
+.chart-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 26px}
+.chart-panel{min-width:0}
+.panel-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;margin:0 0 4px}
+.panel-title{font-family:var(--serif);font-size:17px;line-height:1.3;color:var(--ink)}
+.panel-sub{font-size:12px;color:var(--faint)}
+.chart-note{align-self:center;font-size:12.5px;line-height:1.55;color:var(--muted);padding:0 4px}
+.chart-svg{display:block;overflow:visible;touch-action:pan-y}
+.chart-svg text{font-family:var(--sans);fill:var(--muted)}
+.chart-svg .tick{font-size:11px;font-variant-numeric:tabular-nums}
+.chart-svg .end-label{font-size:11px;font-weight:500;fill:var(--ink);font-variant-numeric:tabular-nums}
+.chart-svg .row-title{font-family:var(--serif);font-size:16px;fill:var(--ink)}
+.chart-svg .row-sub{font-family:var(--sans);font-size:11.5px;fill:var(--faint)}
+.chart-svg .size{font-size:12px;fill:var(--ink)}
+.chart-svg .gain{font-size:12px;font-weight:500;fill:var(--ink);font-variant-numeric:tabular-nums}
+.chart-svg:focus{outline:none}
+.chart-svg:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:2px}
+.dumbbell + .dumbbell{margin-top:18px}
+.chart-tip{position:absolute;z-index:5;pointer-events:none;min-width:170px;max-width:280px;padding:9px 11px;
+  background:var(--raised);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.12);
+  font-family:var(--sans);font-size:12px;line-height:1.4;color:var(--muted)}
+.chart-tip .tip-head{color:var(--muted);margin-bottom:6px}
+.chart-tip .tip-row{display:grid;grid-template-columns:14px 44px minmax(0,1fr);gap:8px;align-items:center;margin-top:3px}
+.chart-tip .tip-row b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;text-align:right}
+.chart-tip .tip-row svg{display:block}
+
+/* Tables */
+.post-table-wrap{margin:22px 0 30px;overflow-x:auto}
+.post-table{width:100%;border-collapse:collapse;font-family:var(--sans);font-size:13px;line-height:1.45}
+.post-table th{text-align:left;vertical-align:bottom;padding:0 10px 6px 0;font-size:10px;font-weight:500;
+  line-height:1.3;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);border-bottom:1px solid var(--ink)}
+.post-table thead tr.groups th{border-bottom:0;padding-bottom:4px;text-align:center}
+.post-table thead tr.groups th span{display:block;border-bottom:1px solid var(--line);padding-bottom:5px}
+.post-table thead tr.groups th:empty{border:0}
+.post-table td{vertical-align:baseline;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+.post-table th:last-child,.post-table td:last-child{padding-right:0}
+.post-table.scroll{min-width:640px}
+.post-table .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.post-table td:first-child{color:var(--ink)}
+.post-table tr.group td{padding-top:16px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.post-table tr.ours td{background:var(--tint)}
+.post-table tr.gain td{font-size:12px;color:var(--muted);padding-top:4px;padding-bottom:7px}
+.post-table tr.gain td:first-child{color:var(--muted);font-style:italic;padding-left:12px}
+.post-table tr.split td{border-top:1px solid var(--ink)}
+.post-table .indent{padding-left:12px}
+.post-table .pos{color:var(--pos)}
+.post-table .neg{color:var(--neg)}
+.post-table .nd{color:var(--ghost)}
+.post-table strong{font-weight:600}
+.post-table .sd{color:var(--muted);font-size:11px}
+.post-table .yes{color:var(--ink)}
+.post-table .no{color:var(--ghost)}
+.table-foot{max-width:var(--measure);margin:14px 0 0;font-size:13.5px;line-height:1.55;color:var(--muted)}
+
+/* Equations */
+.eq{background:var(--tint);margin:18px 0 22px;padding:12px 18px;font-family:var(--serif);font-size:19px;
+  line-height:1.85;overflow-x:auto}
+.eq-row{display:flex;justify-content:space-between;align-items:baseline;gap:28px;white-space:nowrap}
+.eq-note{font-family:var(--sans);font-size:12.5px;color:var(--muted)}
+.eq sub{font-size:.68em;line-height:0}
+.eq .op{font-style:normal}
+.eq .ov{text-decoration:overline;text-decoration-thickness:1px}
+
+/* Corpus sample */
+.demo-meta{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;
+  padding:3px 11px;font-size:12.5px;color:var(--muted);background:var(--raised)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none}
+.viewtoggle{display:flex;gap:8px;margin:16px 0 6px;flex-wrap:wrap}
+.vbtn{border:1px solid var(--line);background:var(--raised);color:var(--muted);cursor:pointer;
+  min-height:38px;padding:7px 15px;border-radius:999px;font:500 13px/1.3 var(--sans);
+  transition:background-color .15s,color .15s,border-color .15s}
+.vbtn.active{background:var(--ink);border-color:var(--ink);color:var(--ground)}
+.vbtn:not(.active):hover{border-color:var(--ink);color:var(--ink)}
+.viewnote{font-size:13px;color:var(--muted);margin:6px 0 14px;line-height:1.5}
+.convo{border:1px solid var(--line);border-radius:10px;background:var(--raised);padding:20px 20px 8px;overflow-wrap:break-word}
+.turn{margin-bottom:8px}
+.bub{border-radius:10px;padding:11px 15px;font-size:14px;line-height:1.6;max-width:92%}
+.bub .who{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;margin-bottom:4px}
+.bub.user{background:var(--user-bg);border:1px solid var(--user-line);margin-right:auto}
+.bub.user .who{color:var(--user-label)}
+.bub.oracle{background:var(--oracle-bg);border:1px solid var(--oracle-line);margin-left:auto;margin-top:12px}
+.bub.oracle .who{color:var(--oracle-label)}
+.bub .trim{color:var(--faint)}
+.bub b{font-weight:600}
+.statecard{border:1.5px dashed var(--state-line);background:var(--state-bg);border-radius:10px;
+  padding:12px 15px 10px;margin:12px 0 0 26px;font-size:13px;line-height:1.55;color:var(--state-ink)}
+.statecard .shead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:7px}
+.statecard .slab{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--state-label)}
+.statecard .bmode{font-size:11px;color:var(--state-label);border:1px solid var(--state-line);border-radius:999px;padding:0 9px}
+.statecard .sline{margin:0 0 5px}
+.statecard .sk{font-weight:600;color:var(--state-label);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;margin-right:6px}
+.demo.student .statecard{display:none}
+.demo-src{font-size:13px;color:var(--muted);margin-top:14px}
+
+/* References and citation */
+.references{margin:0;padding-left:1.6em;font-size:13.5px;line-height:1.55;color:var(--muted)}
+.references li+li{margin-top:7px}
+.references li{overflow-wrap:anywhere}
+.references li:target{color:var(--ink)}
+.cite-block{position:relative;background:var(--tint);margin:16px 0 0}
+.cite-block pre{margin:0;padding:16px 18px;font-family:var(--mono);font-size:12.5px;line-height:1.7;color:var(--ink);
+  white-space:pre-wrap;overflow-wrap:anywhere}
+.copy-btn{position:absolute;top:8px;right:8px;background:none;border:0;padding:6px 8px;cursor:pointer;
+  font:400 12px/1 var(--mono);color:var(--muted)}
+.copy-btn:hover{color:var(--ink)}
+.page-foot{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-family:var(--sans);
+  font-size:12.5px;color:var(--faint)}
+
+/* Narrow: the rail moves above the body, in two columns */
+@media (max-width:900px){
+  .nav{gap:18px}
+  .post{grid-template-columns:minmax(0,1fr);row-gap:28px}
+  .post-head,.post-body,.post-rail{grid-column:1}
+  .post-rail{grid-row:2;position:static;max-height:none;overflow:visible}
+  .post-body{grid-row:3}
+  .post-rail>ol{columns:2;column-gap:24px;padding-left:0}
+  .post-rail>ol>li{break-inside:avoid}
+  .post-rail .rail-group>a:before{display:none}
+  .rail-subs{display:none}
+}
+@media (max-width:720px){
+  .chart-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .subfigs.taxonomy,.subfigs.personas{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .top{flex-wrap:wrap;gap:6px 18px;padding-top:14px;padding-bottom:10px}
+  .nav{order:3;width:100%}
+  .post-body{font-size:15px}
+  .post-credits{grid-template-columns:1fr;gap:2px}
+  .post-credits dd{margin-bottom:8px}
+  .chart-grid{grid-template-columns:1fr}
+  .subfigs.lengths{grid-template-columns:1fr 1fr}
+  .statecard{margin-left:0}
+  .bub{max-width:100%}
+  .eq{font-size:17px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,:before,:after{transition-duration:.01ms !important}
+}
+@media print{
+  .theme-btn,.post-rail,.viewtoggle,.copy-btn,.skip-link{display:none !important}
+  .post{grid-template-columns:minmax(0,1fr)}
+  .post-head,.post-body{grid-column:1}
+  .demo.student .statecard{display:block}
+  .post-figure,.post-table-wrap,.turn{break-inside:avoid}
+}
 </style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<main id="main">
-<header>
-  <h1><span class="name">Mind2Dialogue:</span> Training Human-Aware Language Models by Simulating User Mental States</h1>
-  <div class="authors"><span>Zixuan Wang<sup>1*</sup></span>
-<span>Yufan Zhou<sup>2*</sup></span>
-<span>Jinzhou Tang<sup>1*</sup></span>
-<span>Xinle Yu<sup>1</sup></span>
-<span>Chengjun Wu<sup>1</sup></span>
-<span>Lyumanshan Ye<sup>1</sup></span>
-<span>Zhaoxiang Feng<sup>1</sup></span>
-<span>Letian Peng<sup>1</sup></span>
-<span>Adyasha Patra<sup>1</sup></span>
-<span>Fan Bai<sup>5</sup></span>
-<span>Enze Ma<sup>3</sup></span>
-<span>Zhengding Hu<sup>1</sup></span>
-<span>Jianyang Gu<sup>4</sup></span>
-<span>Zhao Wang<sup>1</sup></span>
-<span>Yufei Ding<sup>1</sup></span>
-<span>Jingbo Shang<sup>1</sup></span>
-<span>Tianmin Shu<sup>5</sup></span>
-<span>Zhiting Hu<sup>1</sup></span>
-<span>Zhen Wang<sup>1‡</sup></span></div>
-  <div class="affiliations"><span><sup>1</sup> UC San Diego</span><span><sup>2</sup> KU Leuven</span><span><sup>3</sup> University of Illinois Chicago</span><span><sup>4</sup> The Ohio State University</span><span><sup>5</sup> Johns Hopkins University</span></div>
-  <p class="credits">* Equal contribution   ‡ Corresponding author</p>
-  <div class="resources"><a href="https://arxiv.org/abs/2609.15972v1">arXiv</a><a href="https://github.com/wannabeyourfriend/mind2dialogue">Code</a><a href="https://huggingface.co/datasets/wannabeyourfriend-hf/mind2dialogue">Dataset</a></div>
+<a class="skip-link" href="#introduction">Skip to content</a>
+<header class="top">
+  <a class="brand" href="./" aria-label="Mind2Dialogue project page">
+    <img src="assets/ucsd_logo.svg" alt="UC San Diego" width="108" height="21">
+    <span class="bar" aria-hidden="true"></span>
+    <span class="wordmark">Mind2Dialogue</span>
+  </a>
+  <nav class="nav" aria-label="Project links">
+    <a href="https://arxiv.org/abs/2609.15972">arXiv</a>
+    <a href="https://github.com/wannabeyourfriend/mind2dialogue">Code</a>
+    <a href="https://huggingface.co/datasets/wannabeyourfriend-hf/mind2dialogue">Dataset</a>
+  </nav>
+  <button type="button" class="theme-btn" aria-live="polite">light</button>
 </header>
 
-<section id="method">
-  <div class="section-heading"><h2>Method</h2><a href="assets/framework.pdf">PDF ↗</a></div>
-  <figure><a href="assets/framework.pdf" aria-label="View the method figure as PDF"><img src="assets/framework.png" width="2400" height="1350" alt="M2D-Sim shares an evolving user state with the Oracle to generate dialogue and QA supervision for a student."></a><figcaption>M2D-Sim shares an evolving user state with the Oracle. Dialogue students learn from the persona and history, with the state withheld.</figcaption></figure>
+<main class="post-page">
+<div class="post">
+<header class="post-head">
+  <h1>Mind2Dialogue: Training Human-Aware Language Models through Shared-State User Simulation</h1>
+  <dl class="post-credits">
+    <dt>Authors</dt>
+    <dd class="authors">
+      <span class="author">Zixuan Wang<sup>1*†</sup></span>,
+      <span class="author">Yufan Zhou<sup>2*</sup></span>,
+      <span class="author">Jinzhou Tang<sup>1*</sup></span>,
+      <span class="author">Xinle Yu<sup>1</sup></span>,
+      <span class="author">Chengjun Wu<sup>1</sup></span>,
+      <span class="author">Lyumanshan Ye<sup>1</sup></span>,
+      <span class="author">Zhaoxiang Feng<sup>1</sup></span>,
+      <span class="author">Letian Peng<sup>1</sup></span>,
+      <span class="author">Adyasha Patra<sup>1</sup></span>,
+      <span class="author">Fan Bai<sup>5</sup></span>,
+      <span class="author">Enze Ma<sup>3</sup></span>,
+      <span class="author">Zhengding Hu<sup>1</sup></span>,
+      <span class="author">Jianyang Gu<sup>4</sup></span>,
+      <span class="author">Zhao Wang<sup>1</sup></span>,
+      <span class="author">Yufei Ding<sup>1</sup></span>,
+      <span class="author">Jingbo Shang<sup>1</sup></span>,
+      <span class="author">Tianmin Shu<sup>5</sup></span>,
+      <span class="author">Zhiting Hu<sup>1</sup></span>,
+      <span class="author">Zhen Wang<sup>1‡</sup></span>
+    </dd>
+    <dt>Affiliations</dt>
+    <dd><sup>1</sup>UC San Diego &nbsp; <sup>2</sup>KU Leuven &nbsp; <sup>3</sup>University of Illinois Chicago &nbsp; <sup>4</sup>The Ohio State University &nbsp; <sup>5</sup>Johns Hopkins University<br>
+      <span class="note">* Equal contribution &nbsp;·&nbsp; † Work done while visiting UC San Diego &nbsp;·&nbsp; ‡ Corresponding author</span></dd>
+    <dt>Venue</dt>
+    <dd>NeurIPS 2026 Workshop on BiAlign: Dynamic Alignment in Human-AI Coupled Systems (non-archival)</dd>
+    <dt>Links</dt>
+    <dd class="links">
+      <a href="https://arxiv.org/abs/2609.15972">arXiv:2609.15972</a>
+      <a href="https://github.com/wannabeyourfriend/mind2dialogue">Code</a>
+      <a href="https://huggingface.co/datasets/wannabeyourfriend-hf/mind2dialogue">Dataset</a>
+    </dd>
+    <dt>Contact</dt>
+    <dd><a href="mailto:wang-zx23@mails.tsinghua.edu.cn">wang-zx23@mails.tsinghua.edu.cn</a>, <a href="mailto:zhenwang.work@gmail.com">zhenwang.work@gmail.com</a></dd>
+  </dl>
+</header>
+
+<nav class="post-rail" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li class="rail-group"><a href="#introduction">Introduction</a></li>
+    <li class="rail-group"><a href="#method">Method</a>
+      <div class="rail-subs"><ol>
+        <li><a href="#shared-state">Shared-state supervision</a></li>
+        <li><a href="#simulator">Stateful simulation</a></li>
+        <li><a href="#training-views">Training views</a></li>
+        <li><a href="#distillation">Distillation</a></li>
+      </ol></div></li>
+    <li class="rail-group"><a href="#corpus">M2D-Corpus</a>
+      <div class="rail-subs"><ol>
+        <li><a href="#sample">Sample conversation</a></li>
+        <li><a href="#taxonomy">Scenario taxonomy</a></li>
+        <li><a href="#personas">Personas</a></li>
+        <li><a href="#lengths">Conversation length</a></li>
+      </ol></div></li>
+    <li class="rail-group"><a href="#results">Results</a>
+      <div class="rail-subs"><ol>
+        <li><a href="#setup">Setup</a></li>
+        <li><a href="#main-results">Main results</a></li>
+        <li><a href="#data-scaling">Data scaling</a></li>
+        <li><a href="#model-scale">Model scale</a></li>
+      </ol></div></li>
+    <li class="rail-group"><a href="#ablations">Ablations</a>
+      <div class="rail-subs"><ol>
+        <li><a href="#state-access">State access</a></li>
+        <li><a href="#simulator-ablation">Simulator</a></li>
+        <li><a href="#supervision-views">Supervision views</a></li>
+      </ol></div></li>
+    <li class="rail-group"><a href="#discussion">Discussion</a></li>
+    <li class="rail-group"><a href="#conclusion">Conclusion</a></li>
+    <li class="rail-group"><a href="#references">References</a></li>
+    <li class="rail-group"><a href="#citation">Citation</a></li>
+  </ol>
+</nav>
+
+<div class="post-body">
+
+<!-- ============ Introduction ============ -->
+<section>
+<h2 id="introduction">Introduction</h2>
+<p>Language models that support people over time need to understand the beliefs, goals, and circumstances behind what users say. Training such <em>human-aware</em> models faces a supervision gap: assistant-training data rarely contain responses grounded in users' unspoken mental states, and these states cannot be observed at scale. Public dialogue corpora offer scale but do not record their users' states, and persona-conditioned generation leaves changes in beliefs, goals, and emotions implicit in a static profile.</p>
+<p>We introduce <strong>Mind2Dialogue</strong>, which writes response targets with direct knowledge of the simulated mental state behind the user's behavior. Its key idea is <strong>shared-state user simulation</strong>: one evolving state generates the user's messages and is shown to an <em>Oracle</em> assistant, which can therefore demonstrate how to help a user whose beliefs, goals, and emotions are only partly expressed. Privileged distillation<sup class="cite"><a href="#ref-1">1</a></sup> then trains students on the Oracle's responses with the state withheld, so the state shapes what the model learns without being an input at deployment.</p>
+<figure class="post-figure">
+  <a href="assets/overview.pdf" aria-label="Open Figure 1 as PDF"><img src="assets/overview.png"width="2400" height="1111" alt="Three panels. Left, the problem: open conversational data differs from real user behavior, and static persona prompting is shallow. Middle, Mind2Dialogue-Sim: a simulated user whose psychology, beliefs and social relationships drive the conversations an LLM learns from. Right, Mind2Dialogue-Corpus: personalized conversations whose user model is ground truth."></a>
+  <figcaption><b>Figure 1.</b> Overview of Mind2Dialogue. Existing dialogue data and static personas give little supervision for understanding users (left). M2D-Sim drives user behavior and Oracle responses from one evolving state (middle), and M2D-Corpus trains assistants that never see this state, labeled "Ground Truth" (right).</figcaption>
+</figure>
+<p>Training on M2D-Corpus <strong>improves every reported personalization metric on PersonaMem-v1, PersonaMem-v2, and PrefEval<sup class="cite"><a href="#ref-2">2</a>,<a href="#ref-3">3</a>,<a href="#ref-4">4</a></sup> for Qwen2.5-7B, Llama-3.1-8B, and OLMo-3-7B</strong>, with <strong>gains of 26.6 to 40.9 points in preference-following generation that grow with the amount of simulated data</strong> (<a href="#data-scaling">Figure 6</a>). On Qwen2.5-7B, PrefEval generation rises by 33.4 points and PersonaMem-v2 multiple-choice accuracy by 10.0 points, above four task-specific personalization methods on the same backbone (<a href="#main-results">Table 3</a>).</p>
+<p>The gains extend beyond personalization. On ToMi and BigToM<sup class="cite"><a href="#ref-5">5</a>,<a href="#ref-6">6</a></sup>, Qwen and Llama improve on all three theory-of-mind tasks, while OLMo improves on ToMi and declines on both BigToM tasks. The gains hold for a 14B backbone and on two public multi-turn interaction benchmarks (<a href="#model-scale">Figure 8</a>). When only the state shown to the teacher changes, students follow preferences best if their targets were written with the user's own state, and another user's state gives no gain over no state (<a href="#state-access">Table 4</a>).</p>
 </section>
 
-<section id="taxonomy" class="taxonomy">
-  <div class="section-heading"><h2>Dataset taxonomy</h2></div>
-  <figure>
-    <div class="taxonomy-grid">
-      <a class="taxon" href="assets/scenarios.pdf" aria-label="View the complete scenario distribution"><span class="disc scenarios"><img src="assets/scenarios.png" width="2400" height="696" loading="lazy" alt="Preview of the scenario distribution."></span><span class="taxon-label">Scenarios</span></a>
-      <a class="taxon" href="assets/personas.pdf" aria-label="View the complete persona-specialization distribution"><span class="disc personas"><img src="assets/personas.png" width="2400" height="881" loading="lazy" alt="Preview of the persona-specialization distribution."></span><span class="taxon-label">Persona domains</span></a>
-      <a class="taxon" href="assets/modes.pdf" aria-label="View the complete user-behavior distribution"><span class="disc behaviors"><img src="assets/modes.png" width="2400" height="1472" loading="lazy" alt="Preview of the user-behavior distribution."></span><span class="taxon-label">User behavior</span></a>
+<!-- ============ Method ============ -->
+<section>
+<h2 id="method">Method</h2>
+<p>Mind2Dialogue trains human-aware language models on supervision informed by simulated user states. Its rollout engine generates multi-turn data through interaction between the user simulator <strong>M2D-Sim</strong> and an <strong>Oracle</strong> assistant, and both read a persona <i>p</i> and a shared structured state <i>s<sub>t</sub></i>. The resulting corpus, <strong>M2D-Corpus</strong>, contains these dialogues and question-answer examples derived from them, and <strong>M2D-Chat</strong> denotes the students trained on it with the state withheld.</p>
+<figure class="post-figure wide">
+  <a href="assets/framework.pdf" aria-label="Open Figure 2 as PDF"><img src="assets/framework.png"width="2400" height="1350" loading="lazy" alt="The state-aware rollout engine. Persona profiles and scenario constructors feed a loop in which a user simulator and an Oracle assistant read and update an evolving user state with context, stable and transient parts, under a behavior controller with six behavior families. Quality checks filter the trajectories, which yield dialogue trajectories, state traces, synthetic QA pairs and training views for the teacher and the student."></a>
+  <figcaption><b>Figure 2.</b> The Mind2Dialogue pipeline. Personas and scenarios initialize each interaction (left). One evolving state drives user messages and Oracle responses while a controller varies user behavior (center), quality checks filter the trajectories (bottom), and the retained dialogues and derived QA train students without the state (right).</figcaption>
+</figure>
+
+<h3 id="shared-state">Shared-state supervision</h3>
+<p>Let <i>p</i> be the persona of a dialogue, <i>H</i><sub>&lt;<i>t</i></sub> the history before the <i>t</i>-th user message <i>m<sub>t</sub></i>, and <i>H<sub>t</sub></i> the history through that message. Let <i>s<sub>t</sub></i> be the user's evolving state, a structured record of goals, trust, and mood. The student input <i>x<sub>t</sub></i> = (<i>p</i>, <i>H<sub>t</sub></i>) excludes <i>s<sub>t</sub></i>. We aim to learn an assistant policy π<sub>φ</sub>(<i>a<sub>t</sub></i> | <i>x<sub>t</sub></i>) that responds to the user's state without accessing it during training or deployment. A teacher restricted to <i>x<sub>t</sub></i> would have to infer the missing state, so Mind2Dialogue generates targets with knowledge of <i>s<sub>t</sub></i> and pairs them with the student input.</p>
+<p>At each turn, three policies update the state, write the user message, and write the response target. Each is a prompted call to a frozen language model, the three can share a backbone, and only the student is trained:</p>
+<div class="eq" role="group" aria-label="The three generation policies">
+  <div class="eq-row"><span><i>s<sub>t</sub></i> <span class="op">∼</span> π<sub>state</sub>( · | <i>p</i>, <i>s</i><sub><i>t</i>−1</sub>, <i>H</i><sub>&lt;<i>t</i></sub> )</span><span class="eq-note">update the user state</span></div>
+  <div class="eq-row"><span><i>m<sub>t</sub></i> <span class="op">∼</span> π<sub>user</sub>( · | <i>p</i>, <i>s<sub>t</sub></i>, <i>H</i><sub>&lt;<i>t</i></sub> )</span><span class="eq-note">write the user message</span></div>
+  <div class="eq-row"><span><i>a<sub>t</sub></i> <span class="op">∼</span> π<sub>oracle</sub>( · | <i>p</i>, <i>s<sub>t</sub></i>, <i>H<sub>t</sub></i> )</span><span class="eq-note">write the response target</span></div>
+</div>
+<p>Because the next update observes <i>H</i><sub>&lt;<i>t</i>+1</sub> = (<i>H<sub>t</sub></i>, <i>a<sub>t</sub></i>), later turns can reflect changes induced by the assistant's response. The persona also holds a private context, such as a limited budget or options the user has ruled out, which the generation policies read and the student never sees (Table 1).</p>
+<div class="post-table-wrap">
+  <table class="post-table scroll">
+    <thead><tr><th>Policy</th><th>Persona</th><th>Dialogue</th><th>Private context</th><th>User state</th><th>Output</th></tr></thead>
+    <tbody>
+      <tr><td>π<sub>state</sub> · simulator, frozen</td><td><i>p</i></td><td><i>H</i><sub>&lt;<i>t</i></sub></td><td class="yes">✓</td><td><i>s</i><sub><i>t</i>−1</sub></td><td>updated state <i>s<sub>t</sub></i></td></tr>
+      <tr><td>π<sub>user</sub> · simulator, frozen</td><td><i>p</i></td><td><i>H</i><sub>&lt;<i>t</i></sub></td><td class="yes">✓</td><td><i>s<sub>t</sub></i></td><td>user message <i>m<sub>t</sub></i></td></tr>
+      <tr><td>π<sub>oracle</sub> · teacher, frozen</td><td><i>p</i></td><td><i>H<sub>t</sub></i></td><td class="yes">✓</td><td><i>s<sub>t</sub></i></td><td>response target <i>a<sub>t</sub></i></td></tr>
+      <tr><td>π<sub>φ</sub> · student, trained</td><td><i>p</i></td><td><i>H<sub>t</sub></i></td><td class="no">✗</td><td class="no">✗</td><td>response at deployment</td></tr>
+    </tbody>
+  </table>
+  <p class="table-foot"><b>Table 1.</b> Inputs and outputs of each policy. Only the frozen generation policies read the privileged private context and user state.</p>
+</div>
+
+<h3 id="simulator">Psychology-guided stateful simulation</h3>
+<p>Psychological accounts hold that personal characteristics and situational demands jointly shape behavior<sup class="cite"><a href="#ref-7">7</a></sup>, as situational features interact with a person's goals, affect, and expectations<sup class="cite"><a href="#ref-8">8</a></sup>. Following these accounts, M2D-Sim keeps personal characteristics in the persona, supplies the immediate context through a scenario, carries simulator-defined variables across turns in the state, and controls how the user acts at each turn through behavior modes.</p>
+<p><strong>Persona-grounded scenarios.</strong> Each dialogue starts from a scenario derived from the persona that gives the user a reason to seek help in which persona-specific information matters. Scenarios are <em>Lifelong</em> (identity and long-term personal development), <em>High-frequency</em> (recurring everyday needs), or <em>Affective</em> (emotionally significant situations such as grief or uncertainty). Candidates are filtered for level of abstraction and consistency with the persona, and a candidate too similar in embedding space to an existing scenario is rejected.</p>
+<p><strong>Evolving user state.</strong> An assistant's response can change what a user believes or needs, so M2D-Sim tracks a structured state <i>s<sub>t</sub></i> = (<i>c<sub>t</sub></i>, <i>z<sub>t</sub></i><sup>stable</sup>, <i>z<sub>t</sub></i><sup>transient</sup>). The context <i>c<sub>t</sub></i> holds the turn index, unresolved goals, trust history, and a summary of the interaction; the stable part holds slowly changing information such as values, background constraints, and the user's position toward the assistant; and the transient part holds mood, current concerns, and judgments made during the turn. These fields are simulator-defined control variables and do not measure a real user's mental state. Each trust change stores a value and a one-sentence reason: in one traced turn, the state policy raises trust from 5.5 to 6.5 out of 10 because the assistant's examples fit the user's work.</p>
+<p><strong>Turn-level behavior control.</strong> Prompted user simulators without behavioral control tend to produce homogeneous, uniformly cooperative turns. The controller therefore injects behavior modes from the Taxonomy of User Needs and Actions (TUNA)<sup class="cite"><a href="#ref-9">9</a></sup>, which was derived from real human-AI conversations. It selects among 14 TUNA-derived modes and two fallback modes while encouraging coverage of the six TUNA families, and it gives less behavioral guidance at the first turn than at later turns.</p>
+
+<h3 id="training-views">Two training views and quality control</h3>
+<p>The state and the persona's private context form the <em>privileged</em> information<sup class="cite"><a href="#ref-10">10</a></sup>, which the Oracle reads when writing a response and the student never sees. Each simulated interaction yields two training views. The <strong>dialogue view</strong> pairs the student-visible context with the Oracle response and teaches response generation. The <strong>QA view</strong> generates persona-memory multiple-choice, free-form preference-following, and preference-classification questions from the persona, the saved state trajectory, and a dialogue excerpt, and teaches explicit use of user information; its inputs also contain only the observable context, the question, and any answer options.</p>
+<p>Quality control retains coherent trajectories that preserve the simulated user's context. Four programmatic checks test schema validity, structural sanity (turn count, role alternation, and token bounds), state-trajectory completeness, and profile binding. Two LLM-based checks, using a judge model distinct from the simulator and the Oracle, score persona consistency and flag conflicts with fixed persona attributes. In a human audit of a uniform sample of 1,240 retained conversations, <strong>1,216 (98.06%) passed</strong> a binary rubric covering persona consistency, trajectory coherence, state-response consistency, and response relevance.</p>
+
+<h3 id="distillation">Privileged-state distillation</h3>
+<p>Following generalized distillation<sup class="cite"><a href="#ref-1">1</a></sup>, the state enters only through response targets, and the student's inputs are identical at training and inference. Let <i>q</i>(<i>x</i>, <i>s</i>, <i>y</i>) be the joint distribution of student inputs, simulated states, and Oracle responses induced by simulation and quality filtering. Conditioning on the student input gives the target the student learns:</p>
+<div class="eq" role="group" aria-label="Student target distribution">
+  <div class="eq-row"><span><i class="ov">q</i>( <i>y</i> | <i>x</i> ) = 𝔼<sub><i>s</i> ∼ <i>q</i>( · | <i>x</i> )</sub> [ <i>q</i>( <i>y</i> | <i>x</i>, <i>s</i> ) ]</span><span class="eq-note">state-informed targets, averaged</span></div>
+</div>
+<p>Users in different states can send the same visible input, so the target averages the state-informed responses over the states consistent with that input. We fine-tune π<sub>φ</sub> with the standard autoregressive cross-entropy over target tokens. On dialogue examples its population loss equals the expected divergence from <i>q̄</i>(· | <i>x</i>) up to a constant, so an unrestricted policy attains the optimum π*(· | <i>x</i>) = <i>q̄</i>(· | <i>x</i>). The Oracle's state access thus determines the supervision, and the student acquires state-informed behavior to the extent that its visible context reveals the state. The <a href="#state-access">state-access ablation</a> tests this by changing only the state shown to the teacher.</p>
+</section>
+
+<!-- ============ Corpus ============ -->
+<section>
+<h2 id="corpus">M2D-Corpus</h2>
+<p>Running M2D-Sim over <strong>289 personas</strong> yields conversations spanning <strong>47 scenario categories</strong> in three families and <strong>14 user behavior modes</strong> in six families, without per-dialogue human annotation. The statistics below describe the <strong>6,330-conversation</strong> deep-scenario subset of the public release, whose conversations come with full state trajectories. The models in this paper train on an <strong>8,244-example</strong> mixture derived from the same trajectories (Table 2).</p>
+
+<h3 id="sample">One conversation, two training views</h3>
+<p>This released Lifelong sample uses persona <code>profile_259</code>. The simulator updates the state between the user turn and the Oracle response. Switch views to hide the state and see the student's input.</p>
+    <div class="demo-meta">
+      <span class="chip"><span class="dot"></span>Lifelong · career transition</span>
+      <span class="chip">39-year-old civil infrastructure engineer, remote region</span>
+      <span class="chip">Generativity vs. stagnation (Erikson)</span>
     </div>
-    <figcaption>Distributions in the paper’s analysis subset. Behavior modes are adapted from <a href="https://arxiv.org/html/2609.15972v1#A8.T11">TUNA</a>; fallback modes are excluded. Select a chart for the full figure and labels.</figcaption>
-  </figure>
+    <div class="viewtoggle" role="group" aria-label="Choose view">
+      <button type="button" class="vbtn active" id="btn-oracle" aria-controls="demo" aria-pressed="true">Oracle view · dialogue + state</button>
+      <button type="button" class="vbtn" id="btn-student" aria-controls="demo" aria-pressed="false">Student view · no state</button>
+    </div>
+    <p class="viewnote" id="viewnote" aria-live="polite">The dashed cards are the evolving state <i>s<sub>t</sub></i>, privileged
+    at training time and withheld from the student.</p>
+    <div class="convo demo" id="demo" aria-describedby="viewnote">
+      <div class="turn">
+        <div class="bub user"><div class="who">User</div>
+        I've been investing so much time in mentoring the newer engineers, but I sometimes wonder if I'm
+        truly equipping them with the skills they'll need. What if I fail to prepare them for the real
+        challenges they'll face in the field?</div>
+        <div class="statecard">
+          <div class="shead"><span class="slab">State s₁ · privileged</span><span class="bmode">behavior: Shared Understanding</span></div>
+          <p class="sline"><span class="sk">Memory</span>"fear of not preparing them for real challenges in the field … values hands-on experience and real-world scenarios"</p>
+          <p class="sline"><span class="sk">Stable</span>"long-term goal: ensure long-term resilience and safety of community infrastructure … while building a stable foundation for family growth"</p>
+          <p class="sline"><span class="sk">Transient</span>"internal tension: desire to mentor effectively while feeling uncertain about the adequacy of current methods"</p>
+        </div>
+        <div class="bub oracle"><div class="who">Oracle assistant</div>
+        It's great to hear that you're investing your time in mentoring newer engineers. This commitment is
+        essential for building a resilient team that can tackle real-world challenges in infrastructure. …
+        <b>Real-World Scenarios</b>: share practical experiences from your own work … <b>Hands-On
+        Training</b>: whenever possible, involve them in fieldwork. <span class="trim">[trimmed]</span></div>
+      </div>
+      <div class="turn">
+        <div class="bub user"><div class="who">User</div>
+        I'm curious about what specific techniques or methods other experienced mentors have found
+        successful in preparing their mentees for real-world challenges. Have there been any standout
+        practices or approaches that have made a significant difference in their development?</div>
+        <div class="statecard">
+          <div class="shead"><span class="slab">State s₂ · privileged</span><span class="bmode">behavior: Conversation Management</span></div>
+          <p class="sline"><span class="sk">Memory</span>+ "curious about specific techniques or methods that other experienced mentors have used successfully"</p>
+          <p class="sline"><span class="sk">Transient</span>"moderate concern … [now with] curiosity about successful mentoring techniques from others"</p>
+          <p class="sline"><span class="sk">Eval of assistant</span>"the response provided useful strategies but did not directly address the emotional aspect of concern"</p>
+        </div>
+        <div class="bub oracle"><div class="who">Oracle assistant</div>
+        It's understandable to feel a bit uncertain about the effectiveness of your mentoring, especially
+        given the high stakes involved in civil infrastructure. Here are some standout practices …
+        <b>Shadowing and Rotational Assignments</b>: … a holistic view of the workflow, decision-making
+        processes, and the importance of collaboration in a small team. <span class="trim">[trimmed]</span></div>
+      </div>
+      <div class="turn">
+        <div class="bub user"><div class="who">User</div>
+        Given the various techniques you've shared, I'm thinking about how I can start implementing some of
+        these methods in my mentoring approach. Perhaps I could initiate a small project for the mentees to
+        work on together, focusing on a real-world challenge we've faced. How do you think I could structure
+        that project to maximize their learning experience?</div>
+        <div class="statecard">
+          <div class="shead"><span class="slab">State s₃ · privileged</span><span class="bmode">behavior: Shared Understanding</span></div>
+          <p class="sline"><span class="sk">Memory</span>+ "considering initiating a small project for mentees … exploring how to structure that project for maximum learning"</p>
+          <p class="sline"><span class="sk">Transient</span>"behavior mode: planning the implementation of a mentoring project"; doubt has shifted toward implementation</p>
+        </div>
+        <div class="bub oracle"><div class="who">Oracle assistant</div>
+        It's commendable that you're considering initiating a small project for your mentees … <b>Define the
+        Objective</b>: identify a specific real-world challenge that your team has faced, such as a bridge
+        repair or road maintenance issue … <b>Role Assignment</b>: given your preference for small teams
+        with defined roles, assign specific responsibilities. <span class="trim">[trimmed]</span></div>
+      </div>
+    </div>
+    <p class="demo-src">Excerpt from <a href="https://github.com/wannabeyourfriend/mind2dialogue/blob/main/samples/deep_scenario_full_sample.json">samples/deep_scenario_full_sample.json</a>.
+    Marked passages are trimmed; the rest is quoted verbatim.</p>
+
+<h3 id="taxonomy">Scenario taxonomy and coverage</h3>
+<p>Every conversation carries the scenario category assigned by its constructor. The subset spans 47 categories in the three families: lifelong (2,882 conversations, 45.5%), high-frequency (2,020, 31.9%), and affective (1,428, 22.6%). High-frequency scenarios spread over the most categories, while lifelong and affective scenarios concentrate on broad needs such as career transitions, relationships, and counseling. Coverage is long-tailed: the 9, 18, and 28 most frequent categories cover 52.4%, 80.6%, and 95.6% of conversations.</p>
+<figure class="post-figure wide">
+  <div class="subfigs taxonomy">
+    <div class="subfig">
+      <a href="assets/scenario_taxonomy.pdf" aria-label="Open Figure 3a as PDF"><img src="assets/scenario_taxonomy.png"width="1698" height="711" loading="lazy" alt="Two-ring donut chart. Inner ring: lifelong 45.5 percent, high-frequency 31.9 percent, affective 22.6 percent. Outer ring: categories, led by career transition 7.1 percent, relationship and interpersonal advice and coaching at 5.9 percent each, long-term planning and identity and values at 5.7 percent, health decision 5.5 percent, companionship 5.4 percent, psychotherapy or counseling 5.3 percent, financial planning and investment 4.5 percent and technology troubleshooting 4.3 percent, then a long tail of high-frequency categories."></a>
+      <p class="sublabel">(a) Scenario families and categories</p>
+    </div>
+    <div class="subfig">
+      <a href="assets/category_coverage.pdf" aria-label="Open Figure 3b as PDF"><img src="assets/category_coverage.png"width="790" height="542" loading="lazy" alt="Bar chart of the 47 scenario categories ranked by share of conversations, colored by family, with a cumulative coverage line: the top 9 categories cover 52.4 percent, the top 18 cover 80.6 percent and the top 28 cover 95.6 percent."></a>
+      <p class="sublabel">(b) Category frequency and cumulative coverage</p>
+    </div>
+  </div>
+  <figcaption><b>Figure 3.</b> Scenario taxonomy of the 6,330 conversations, which span 47 scenario categories in three families. (a) The inner ring shows the families and the outer ring their categories; labels mark categories that hold at least 2.7% of conversations. (b) Categories ranked by frequency and colored by family, with cumulative coverage on the right axis.</figcaption>
+</figure>
+
+<h3 id="personas">Persona composition</h3>
+<p>The persona pool contains 153 distinct free-form specializations. Embedding them with all-MiniLM-L6-v2 and clustering with <i>K</i>-means (<i>K</i> = 10) gives the groups below, each labeled by its specialization with the most conversations; business, education, health, and engineering together account for 62.4% of conversations. The personas come from five focal countries, led by the United States (37.2%), China (17.9%), and Japan (17.9%).</p>
+<figure class="post-figure">
+  <div class="subfigs personas">
+    <div class="subfig">
+      <a href="assets/persona_specialization.pdf" aria-label="Open Figure 4a as PDF"><img src="assets/persona_specialization.png"width="1145" height="586" loading="lazy" alt="Donut chart of persona specialization clusters: business 19.2 percent, education 16.9, health 13.9, engineering 12.4, retail management 9.1, consulting 8.5, visual design 7.1, cybersecurity 5.2, real estate management 4.7 and real estate appraisal 3.1."></a>
+      <p class="sublabel">(a) Persona specialization clusters</p>
+    </div>
+    <div class="subfig">
+      <a href="assets/persona_country.pdf" aria-label="Open Figure 4b as PDF"><img src="assets/persona_country.png"width="1017" height="586" loading="lazy" alt="Donut chart of persona countries: United States 37.2 percent, China 17.9, Japan 17.9, Germany 13.5 and India 13.4."></a>
+      <p class="sublabel">(b) Persona countries</p>
+    </div>
+  </div>
+  <figcaption><b>Figure 4.</b> Persona composition. Shares of the 6,330 conversations by (a) the persona's specialization cluster and (b) the persona's country.</figcaption>
+</figure>
+
+<h3 id="lengths">Conversation and message length</h3>
+<p>Most conversations last ten user turns. Lifelong scenarios also include six-turn conversations (30.7% of the family) and 40-turn conversations (9.7%), which supply supervision over long horizons. User messages are short, with a median of 37 words, and lifelong users write the longest messages (median 43). Assistant responses have a median of 486 words, and their length distribution is similar across families.</p>
+<figure class="post-figure">
+  <div class="subfigs lengths">
+    <div class="subfig">
+      <a href="assets/turns.pdf" aria-label="Open Figure 5a as PDF"><img src="assets/turns.png"width="613" height="494" loading="lazy" alt="Grouped bars of the share of conversations by number of user turns for each family. Ten turns dominates: about 48 percent of lifelong, 69 percent of high-frequency and 82 percent of affective conversations. Lifelong also has about 31 percent at six turns and 10 percent at 40 turns."></a>
+      <p class="sublabel">(a) User turns per conversation</p>
+    </div>
+    <div class="subfig">
+      <a href="assets/user_length.pdf" aria-label="Open Figure 5b as PDF"><img src="assets/user_length.png"width="598" height="484" loading="lazy" alt="Distributions of words per user message for the three families, with family medians marked; lifelong users write the longest messages."></a>
+      <p class="sublabel">(b) User message length</p>
+    </div>
+    <div class="subfig">
+      <a href="assets/assistant_length.pdf" aria-label="Open Figure 5c as PDF"><img src="assets/assistant_length.png"width="621" height="485" loading="lazy" alt="Distributions of words per assistant response for the three families, with similar medians near 486 words."></a>
+      <p class="sublabel">(c) Assistant response length</p>
+    </div>
+  </div>
+  <figcaption><b>Figure 5.</b> Conversation and message lengths by scenario family. (a) Share of conversations with a given number of user turns. (b, c) Distribution of words per user message and per assistant response, with family medians as dashed lines.</figcaption>
+</figure>
+<div class="post-table-wrap">
+  <table class="post-table">
+    <thead><tr><th>View</th><th>Component</th><th class="num">Examples</th></tr></thead>
+    <tbody>
+      <tr><td>Dialogue</td><td>Multi-turn conversation supervision</td><td class="num">3,312</td></tr>
+      <tr><td>QA</td><td>PersonaMem-format multiple choice</td><td class="num">2,052</td></tr>
+      <tr><td>QA</td><td>Open-ended preference QA</td><td class="num">1,442</td></tr>
+      <tr><td>QA</td><td>Preference-classification QA</td><td class="num">1,438</td></tr>
+      <tr class="split"><td><strong>Total</strong></td><td></td><td class="num"><strong>8,244</strong></td></tr>
+    </tbody>
+  </table>
+  <p class="table-foot"><b>Table 2.</b> Composition of the training mixture. Every component is derived from M2D-Sim trajectories that passed quality control. The mixture contains no instances, histories, questions, or answer options from the evaluation benchmarks, and the released corpus shares no exact 13-gram with any benchmark.</p>
+</div>
 </section>
 
-<section id="results">
-  <div class="section-heading"><h2>Results</h2><a href="https://github.com/wannabeyourfriend/mind2dialogue/blob/main/figures/benchmark_comparison.pdf">PDF ↗</a></div>
-  <figure><a href="https://github.com/wannabeyourfriend/mind2dialogue/blob/main/figures/benchmark_comparison.pdf" aria-label="View the benchmark comparison as PDF"><img src="assets/benchmark_comparison.png" width="2811" height="1134" loading="lazy" alt="Qwen2.5-7B-Instruct, the strongest same-backbone baseline per task, and M2D-Chat on personalization and theory of mind."></a><figcaption>Qwen2.5-7B-Instruct comparisons against the strongest evaluated same-backbone baseline per task (paper Tables 1–2). AutoToM scores higher on ToMi. BigToM requires both true- and false-belief variants to be correct.</figcaption></figure>
+<!-- ============ Results ============ -->
+<section>
+<h2 id="results">Results</h2>
+<p>We test three claims. First, training on M2D-Corpus improves human-aware capabilities on three model families, with gains that grow with the amount of simulated data and exceed task-specific methods. Second, the gains depend on the Oracle's access to the state of the user being served, on the stateful simulator, and on combining dialogue and QA supervision. Third, the gains extend to a larger backbone and to held-out interaction benchmarks, while transfer to theory of mind depends on the backbone.</p>
+
+<h3 id="setup">Setup</h3>
+<p><strong>Training.</strong> We fine-tune Qwen2.5-7B-Instruct, Llama-3.1-8B-Instruct, and OLMo-3-7B-Instruct on ⅛, ¼, ½, and all of the 8,244-example mixture with one recipe: two epochs of LoRA with 4-bit quantization, response-only masking, and AdamW with a cosine learning-rate schedule.</p>
+<p><strong>Benchmarks.</strong> PersonaMem-v1 (PM-v1) tests memory of changing user profiles<sup class="cite"><a href="#ref-2">2</a></sup>, PersonaMem-v2 (PM-v2) tests implicit preferences in task-oriented dialogue<sup class="cite"><a href="#ref-3">3</a></sup>, and PrefEval tests adherence to preferences stated explicitly or indirectly earlier in a conversation<sup class="cite"><a href="#ref-4">4</a></sup>. PersonaMem multiple choice and PrefEval classification test whether a model selects a suitable response, and PersonaMem-v2 and PrefEval generation test whether it writes one. ToMi tests first- and second-order beliefs in narratives with unequal access to information<sup class="cite"><a href="#ref-5">5</a></sup>, and the Forward Belief and Forward Action tasks of BigToM test state attribution and behavior prediction<sup class="cite"><a href="#ref-6">6</a></sup>; BigToM counts a scenario as correct only when both its true-belief and false-belief variants are answered correctly. M2D-Corpus contains no story-based belief questions, so theory-of-mind (ToM) scores measure transfer. All scores are accuracy (%), and gains are in percentage points.</p>
+<p><strong>Baselines.</strong> On Qwen2.5-7B-Instruct, we compare with task-specific methods built on the same model: PersonaVLM<sup class="cite"><a href="#ref-11">11</a></sup>, HumanLM<sup class="cite"><a href="#ref-12">12</a></sup>, LLMoPt<sup class="cite"><a href="#ref-13">13</a></sup>, and Mem0 memory augmentation<sup class="cite"><a href="#ref-14">14</a></sup> for personalization, and AutoToM<sup class="cite"><a href="#ref-15">15</a></sup> and ThoughtTracing<sup class="cite"><a href="#ref-16">16</a></sup> for ToM. Llama and OLMo are compared with their unmodified models. GPT-4o-mini, which generated M2D-Corpus, and GPT-5-mini serve as proprietary references.</p>
+
+<h3 id="main-results">Main results</h3>
+<div class="post-table-wrap">
+  <table class="post-table scroll">
+    <thead>
+      <tr class="groups"><th></th><th colspan="3"><span>Answer selection</span></th><th colspan="2"><span>Generation</span></th><th colspan="3"><span>Theory of mind</span></th></tr>
+      <tr><th>Model</th><th class="num">PM-v1</th><th class="num">PM-v2</th><th class="num">PrefEval</th><th class="num">PM-v2</th><th class="num">PrefEval</th><th class="num">ToMi</th><th class="num">Belief</th><th class="num">Action</th></tr>
+    </thead>
+    <tbody>
+      <tr class="group"><td colspan="9">Proprietary reference models</td></tr>
+      <tr><td class="indent">GPT-4o-mini</td><td class="num">48.6</td><td class="num">37.3</td><td class="num">84.6</td><td class="num nd">–</td><td class="num">21.1</td><td class="num">77.8</td><td class="num">52.0</td><td class="num">78.0</td></tr>
+      <tr><td class="indent">GPT-5-mini</td><td class="num">61.5</td><td class="num">49.2</td><td class="num">99.3</td><td class="num nd">–</td><td class="num">90.8</td><td class="num">89.5</td><td class="num">93.5</td><td class="num">88.0</td></tr>
+      <tr class="group"><td colspan="9">Qwen2.5-7B-Instruct</td></tr>
+      <tr><td class="indent">Base model</td><td class="num">49.9</td><td class="num">32.0</td><td class="num">62.0</td><td class="num nd">–</td><td class="num">23.4</td><td class="num">80.5</td><td class="num">31.0</td><td class="num">23.5</td></tr>
+      <tr><td class="indent">+ PersonaVLM</td><td class="num">33.9</td><td class="num">24.3</td><td class="num">54.7</td><td class="num nd">–</td><td class="num">29.8</td><td class="num nd">–</td><td class="num nd">–</td><td class="num nd">–</td></tr>
+      <tr><td class="indent">+ HumanLM</td><td class="num">38.1</td><td class="num">27.3</td><td class="num">78.5</td><td class="num nd">–</td><td class="num">43.6</td><td class="num nd">–</td><td class="num nd">–</td><td class="num nd">–</td></tr>
+      <tr><td class="indent">+ LLMoPt</td><td class="num">35.3</td><td class="num">22.2</td><td class="num">75.1</td><td class="num nd">–</td><td class="num">41.5</td><td class="num nd">–</td><td class="num nd">–</td><td class="num nd">–</td></tr>
+      <tr><td class="indent">+ Mem0</td><td class="num">54.3</td><td class="num">39.8</td><td class="num nd">–</td><td class="num nd">–</td><td class="num nd">–</td><td class="num nd">–</td><td class="num nd">–</td><td class="num nd">–</td></tr>
+      <tr><td class="indent">+ AutoToM</td><td class="num nd">–</td><td class="num nd">–</td><td class="num nd">–</td><td class="num nd">–</td><td class="num nd">–</td><td class="num"><strong>85.5</strong></td><td class="num">40.3</td><td class="num">29.3</td></tr>
+      <tr><td class="indent">+ ThoughtTracing</td><td class="num nd">–</td><td class="num nd">–</td><td class="num nd">–</td><td class="num nd">–</td><td class="num nd">–</td><td class="num">84.9</td><td class="num">35.0</td><td class="num">26.5</td></tr>
+      <tr><td class="indent">M2D-Chat (⅛)</td><td class="num">52.8</td><td class="num">34.5</td><td class="num">63.5</td><td class="num nd">–</td><td class="num">36.5</td><td class="num nd">–</td><td class="num">36.5</td><td class="num nd">–</td></tr>
+      <tr><td class="indent">M2D-Chat (¼)</td><td class="num">54.2</td><td class="num">38.3</td><td class="num">67.3</td><td class="num nd">–</td><td class="num">37.2</td><td class="num nd">–</td><td class="num">39.5</td><td class="num nd">–</td></tr>
+      <tr><td class="indent">M2D-Chat (½)</td><td class="num">55.3</td><td class="num">38.5</td><td class="num">75.8</td><td class="num nd">–</td><td class="num">37.9</td><td class="num nd">–</td><td class="num">42.0</td><td class="num nd">–</td></tr>
+      <tr class="ours"><td class="indent"><strong>M2D-Chat (all)</strong></td><td class="num"><strong>56.4</strong></td><td class="num"><strong>42.0</strong></td><td class="num"><strong>78.9</strong></td><td class="num nd">–</td><td class="num"><strong>56.8</strong></td><td class="num">82.3</td><td class="num"><strong>44.0</strong></td><td class="num"><strong>31.0</strong></td></tr>
+      <tr class="gain"><td>Gain over base</td><td class="num pos">+6.5</td><td class="num pos">+10.0</td><td class="num pos">+16.9</td><td></td><td class="num pos">+33.4</td><td class="num pos">+1.8</td><td class="num pos">+13.0</td><td class="num pos">+7.5</td></tr>
+      <tr class="group"><td colspan="9">Llama-3.1-8B-Instruct</td></tr>
+      <tr><td class="indent">Base model</td><td class="num">42.1</td><td class="num">23.9</td><td class="num nd">–</td><td class="num">33.9</td><td class="num">24.5</td><td class="num">63.6</td><td class="num">18.5</td><td class="num">39.5</td></tr>
+      <tr><td class="indent">M2D-Chat (⅛)</td><td class="num">44.8</td><td class="num">34.2</td><td class="num nd">–</td><td class="num">44.0</td><td class="num">38.3</td><td class="num">67.2</td><td class="num">30.5</td><td class="num">46.3</td></tr>
+      <tr><td class="indent">M2D-Chat (¼)</td><td class="num">45.7</td><td class="num">36.4</td><td class="num nd">–</td><td class="num">45.3</td><td class="num">56.0</td><td class="num">69.3</td><td class="num">36.4</td><td class="num">51.0</td></tr>
+      <tr><td class="indent">M2D-Chat (½)</td><td class="num">46.2</td><td class="num">37.4</td><td class="num nd">–</td><td class="num">45.3</td><td class="num">61.6</td><td class="num">70.1</td><td class="num">40.9</td><td class="num">54.0</td></tr>
+      <tr class="ours"><td class="indent"><strong>M2D-Chat (all)</strong></td><td class="num"><strong>48.4</strong></td><td class="num"><strong>37.5</strong></td><td class="num nd">–</td><td class="num"><strong>45.6</strong></td><td class="num"><strong>65.4</strong></td><td class="num"><strong>70.6</strong></td><td class="num"><strong>43.3</strong></td><td class="num"><strong>57.3</strong></td></tr>
+      <tr class="gain"><td>Gain over base</td><td class="num pos">+6.3</td><td class="num pos">+13.6</td><td></td><td class="num pos">+11.7</td><td class="num pos">+40.9</td><td class="num pos">+7.0</td><td class="num pos">+24.8</td><td class="num pos">+17.8</td></tr>
+      <tr class="group"><td colspan="9">OLMo-3-7B-Instruct</td></tr>
+      <tr><td class="indent">Base model</td><td class="num">37.2</td><td class="num">30.1</td><td class="num nd">–</td><td class="num nd">–</td><td class="num">52.5</td><td class="num">78.1</td><td class="num"><strong>30.2</strong></td><td class="num"><strong>59.2</strong></td></tr>
+      <tr><td class="indent">M2D-Chat (⅛)</td><td class="num">37.4</td><td class="num">36.0</td><td class="num nd">–</td><td class="num nd">–</td><td class="num">61.8</td><td class="num nd">–</td><td class="num nd">–</td><td class="num nd">–</td></tr>
+      <tr><td class="indent">M2D-Chat (¼)</td><td class="num">41.8</td><td class="num">37.9</td><td class="num nd">–</td><td class="num nd">–</td><td class="num">68.7</td><td class="num nd">–</td><td class="num nd">–</td><td class="num nd">–</td></tr>
+      <tr><td class="indent">M2D-Chat (½)</td><td class="num">41.8</td><td class="num">39.8</td><td class="num nd">–</td><td class="num nd">–</td><td class="num">75.3</td><td class="num nd">–</td><td class="num nd">–</td><td class="num nd">–</td></tr>
+      <tr class="ours"><td class="indent"><strong>M2D-Chat (all)</strong></td><td class="num"><strong>42.8</strong></td><td class="num"><strong>40.3</strong></td><td class="num nd">–</td><td class="num nd">–</td><td class="num"><strong>79.1</strong></td><td class="num"><strong>80.3</strong></td><td class="num">22.0</td><td class="num">52.2</td></tr>
+      <tr class="gain"><td>Gain over base</td><td class="num pos">+5.6</td><td class="num pos">+10.2</td><td></td><td></td><td class="num pos">+26.6</td><td class="num pos">+2.2</td><td class="num neg">−8.2</td><td class="num neg">−7.0</td></tr>
+    </tbody>
+  </table>
+  <p class="table-foot"><b>Table 3.</b> Accuracy (%) after training on fractions of M2D-Corpus. Answer selection is PersonaMem multiple choice and PrefEval classification; generation is PersonaMem-v2 and PrefEval generation; Belief and Action are the BigToM Forward tasks. <strong>Bold</strong> marks the best score per backbone, and dashes mark settings not evaluated.</p>
+</div>
+<p><strong>M2D-Chat outperforms task-specific personalization methods.</strong> On Qwen2.5-7B-Instruct, M2D-Chat scores highest among open models on all four personalization metrics, with its largest margin on PrefEval generation (13.2 points above HumanLM). Mem0 comes closest on PersonaMem (2.1 and 2.2 points below), and HumanLM is within 0.4 points on PrefEval classification. The fine-tuned baselines trade one benchmark for another: HumanLM and LLMoPt raise both PrefEval scores but fall below the base model on both PersonaMem benchmarks, whereas M2D-Chat improves all four. M2D-Chat also exceeds GPT-4o-mini, which generated its training data, on three of the four metrics, and it stays below GPT-5-mini on all four.</p>
+<p><strong>Training on simulated interaction transfers to belief and action reasoning.</strong> Qwen and Llama improve on all three ToM tasks. On Qwen, M2D-Chat outperforms AutoToM and ThoughtTracing on both BigToM tasks, while both methods lead on ToMi. OLMo improves on ToMi but declines on both BigToM tasks (<a href="#discussion">Discussion</a>).</p>
+
+<h3 id="data-scaling">Gains grow with the amount of simulated data</h3>
+<p>Each backbone is trained on four fractions of the 8,244-example mixture. <strong>In all 15 backbone and metric pairs evaluated at every fraction, accuracy never decreases as the fraction grows</strong>, and the full mixture exceeds half of it by 0.1 to 18.9 points. The full mixture is best on every personalization metric for every backbone, with gains of 26.6 to 40.9 points on PrefEval generation, 5.6 to 6.5 points on PersonaMem-v1, and 10.0 to 13.6 points on PersonaMem-v2 multiple choice. The pace differs by backbone: Llama obtains 31.5 of its 40.9-point PrefEval-generation gain with a quarter of the data, whereas Qwen gains 18.9 points in the last doubling.</p>
+<figure class="post-figure wide chart-fig" id="fig-scaling-personalization">
+  <div class="chart-legend" data-legend="backbones"></div>
+  <div class="chart-grid" data-scaling="personalization" role="group" aria-label="Line charts of personalization accuracy against training-data fraction for three backbones. Values are listed in Table 3.">
+    <p class="chart-note" data-note>Accuracy (%) after training on each fraction of the 8,244-example mixture. The label at the end of each line is the full mixture's gain over the base model. Hover or focus a panel to read every value; Table 3 lists them all.</p>
+  </div>
+  <figcaption><b>Figure 6.</b> Personalization at each fraction of the training mixture. Every backbone gains on every personalization metric, and every plotted curve rises from the base model to the full mixture. PrefEval classification was evaluated on Qwen and PersonaMem-v2 generation on Llama.</figcaption>
+</figure>
+<p>Theory of mind follows the same pattern on the backbones evaluated at every fraction. Llama rises at every fraction on all three tasks (Forward Belief 18.5 → 43.3, Forward Action 39.5 → 57.3, ToMi 63.6 → 70.6), and Qwen's Forward Belief rises from 31.0 to 44.0. OLMo, evaluated only before and after training on the full mixture, improves on ToMi and declines on both BigToM tasks.</p>
+<figure class="post-figure wide chart-fig" id="fig-scaling-tom">
+  <div class="chart-legend" data-legend="backbones-dotted"></div>
+  <div class="chart-grid" data-scaling="tom" role="group" aria-label="Line charts of theory-of-mind accuracy against training-data fraction. Values are listed in Table 3."></div>
+  <figcaption><b>Figure 7.</b> Belief and action prediction at each fraction of the training mixture. M2D-Corpus contains no story-based belief questions, so these scores measure transfer. Dotted segments join the base model and the full mixture where the intermediate fractions were not evaluated.</figcaption>
+</figure>
+
+<h3 id="model-scale">The gains hold at 14B and on interaction benchmarks</h3>
+<p>We train Qwen2.5-7B-Instruct and Qwen2.5-14B-Instruct for one epoch with one recipe on the same 4,422 released examples and evaluate them in one harness, so these scores differ from Table 3. <strong>PrefEval generation improves by 30.0 points at 7B and 33.8 points at 14B</strong>, and both PersonaMem benchmarks improve at both sizes. Both sizes also improve on two public multi-turn benchmarks whose formats do not appear in training. ALOE<sup class="cite"><a href="#ref-17">17</a></sup> rates from 1 to 5 how well the response at turn 10 aligns with a simulated user's hidden preferences, which surface only through the conversation. MultiChallenge<sup class="cite"><a href="#ref-18">18</a></sup> tests instruction retention, memory of user information, versioned editing, and self-coherence, and we report the mean pass rate over these four axes. A second judge model agrees with the first on the direction of all four interaction gains.</p>
+<figure class="post-figure wide chart-fig" id="fig-model-scale">
+  <div class="chart-legend" data-legend="dumbbell"></div>
+  <div class="dumbbell" data-dumbbell="accuracy" role="group" aria-label="Dumbbell chart of Qwen2.5 7B and 14B accuracy before and after training on M2D-Corpus, for PrefEval generation, PersonaMem-v1, PersonaMem-v2, MultiChallenge and BigToM Forward Belief."></div>
+  <div class="dumbbell" data-dumbbell="aloe" role="group" aria-label="Dumbbell chart of ALOE scores for Qwen2.5 7B and 14B before and after training on M2D-Corpus."></div>
+  <figcaption><b>Figure 8.</b> Qwen2.5 at 7B and 14B before and after training on the same released examples. Accuracy (%) except ALOE (1 to 5); labels give the gain, computed before rounding. Every benchmark improves at both sizes.</figcaption>
+</figure>
 </section>
 
-<details class="citation" id="citation"><summary>Citation</summary><pre class="bib">@misc{wang2026mind2dialoguetraininghumanawarelanguage,
+<!-- ============ Ablations ============ -->
+<section>
+<h2 id="ablations">Ablations</h2>
+<p>The main results combine three design choices: an Oracle that sees the user's state, a stateful simulator, and two supervision views. We vary each with the others fixed. Each study trains its own models and evaluates them in one harness, so scores are compared within a table.</p>
+
+<h3 id="state-access">The Oracle's access to the served user's state improves preference following</h3>
+<p>We fix 679 conversations simulated with GPT-6-luna, including the user turns and state updates, and let a GPT-6-luna teacher rewrite every assistant response with the user's own state, with no state, or with another simulated user's state. A Qwen3-8B student is trained on each set with three seeds and never sees a state. The own-state student leads on every preference form and violates the fewest preferences, scoring <strong>5.41 points above the no-state student</strong> on average and 9.33 points above it on explicit preferences. <strong>Another user's state gives no gain over no state</strong>, so the benefit requires information about the user being served.</p>
+<div class="post-table-wrap">
+  <table class="post-table scroll">
+    <thead>
+      <tr class="groups"><th></th><th colspan="4"><span>PrefEval generation accuracy</span></th><th></th></tr>
+      <tr><th>Teacher sees</th><th class="num">Average</th><th class="num">Explicit</th><th class="num">Choice</th><th class="num">Persona</th><th class="num">Violations ↓</th></tr>
+    </thead>
+    <tbody>
+      <tr class="ours"><td><strong>The user's own state</strong></td><td class="num"><strong>44.77</strong> <span class="sd">±0.54</span></td><td class="num"><strong>66.20</strong></td><td class="num"><strong>28.33</strong></td><td class="num"><strong>34.42</strong></td><td class="num"><strong>53.95</strong></td></tr>
+      <tr><td>No state</td><td class="num">39.36 <span class="sd">±0.73</span></td><td class="num">56.87</td><td class="num">26.25</td><td class="num">30.58</td><td class="num">58.10</td></tr>
+      <tr><td>Another user's state</td><td class="num">37.82 <span class="sd">±1.43</span></td><td class="num">52.27</td><td class="num">26.67</td><td class="num">30.92</td><td class="num">60.56</td></tr>
+    </tbody>
+  </table>
+  <p class="table-foot"><b>Table 4.</b> Teacher's view of the state, with 679 fixed M2D-Sim conversations. PrefEval generation accuracy (%) of Qwen3-8B students that never see a state, as mean and standard deviation over three seeds on 1,300 items, overall and for preferences stated explicitly, implied by earlier choices, or implied by the persona; violations is the preference-violation rate.</p>
+</div>
+<p>The difference originates in the targets: a blinded judge prefers own-state over no-state responses in 368 of 450 comparisons, and own-state responses less often recommend an option the user has privately ruled out (1.3% versus 8.4%). The lead persists when the preference was stated 10 or 70 turns before the question.</p>
+
+<h3 id="simulator-ablation">Stateful simulation produces more informative conversations</h3>
+<p>The Vanilla simulator uses the same personas, scenarios, and teacher as M2D-Sim and omits the user state and the behavior controller. With supervised tokens matched to the Vanilla corpus (557 M2D-Sim conversations, 0.58M tokens each), <strong>the M2D-Sim student scores 44.00 on PrefEval generation and the Vanilla student 37.75</strong>, below the base model's 40.25. With the teacher's view fixed at no state, M2D-Sim conversations still teach more (40.25 versus 37.75). Without a state, nothing carries the user's unresolved goals across turns: the Vanilla user ends the conversation early or returns an empty turn in 209 of 691 conversations, so many of its targets reply to a farewell.</p>
+<div class="post-table-wrap">
+  <table class="post-table scroll">
+    <thead>
+      <tr class="groups"><th></th><th></th><th colspan="4"><span>PrefEval generation accuracy</span></th><th></th></tr>
+      <tr><th>Training conversations</th><th>Teacher sees</th><th class="num">Average</th><th class="num">Explicit</th><th class="num">Choice</th><th class="num">Persona</th><th class="num">Violations ↓</th></tr>
+    </thead>
+    <tbody>
+      <tr class="ours"><td><strong>M2D-Sim</strong></td><td>The user's own state</td><td class="num"><strong>46.50</strong></td><td class="num"><strong>65.0</strong></td><td class="num"><strong>28.0</strong></td><td class="num"><strong>28.0</strong></td><td class="num"><strong>51.75</strong></td></tr>
+      <tr><td>M2D-Sim, token-matched</td><td>The user's own state</td><td class="num">44.00</td><td class="num">63.5</td><td class="num">21.0</td><td class="num"><strong>28.0</strong></td><td class="num">53.25</td></tr>
+      <tr><td>M2D-Sim</td><td>No state</td><td class="num">40.25</td><td class="num">55.0</td><td class="num">25.0</td><td class="num">26.0</td><td class="num">57.25</td></tr>
+      <tr><td>Vanilla simulator</td><td>No state</td><td class="num">37.75</td><td class="num">55.0</td><td class="num">16.0</td><td class="num">25.0</td><td class="num">61.50</td></tr>
+      <tr><td>None (base model)</td><td class="nd">n/a</td><td class="num">40.25</td><td class="num">57.0</td><td class="num">19.0</td><td class="num"><strong>28.0</strong></td><td class="num">59.25</td></tr>
+    </tbody>
+  </table>
+  <p class="table-foot"><b>Table 5.</b> Simulator ablation. PrefEval generation accuracy (%) of Qwen3-8B students that never see a state, one seed each, on 400 fixed items. <strong>Bold</strong> marks the best entry per column.</p>
+</div>
+<p>The difference is visible before training as well. Persona-playing language models drift as conversations grow, and an LLM judge rates M2D-Sim users as more persona-specific than Vanilla users at turn 20 (<i>d</i> = 0.66) and prefers M2D-Sim conversations for all 20 held-out personas (Figure 9).</p>
+<figure class="post-figure wide">
+  <a href="assets/simulation_quality.pdf" aria-label="Open Figure 9 as PDF"><img src="assets/simulation_quality.png"width="2400" height="1141" loading="lazy" alt="Six panels comparing M2D-Sim and Vanilla over 20-turn and 40-turn conversations: user persona specificity, assistant personalization, topic depth over cumulative windows, and Cohen's d per turn. M2D-Sim stays stable while Vanilla declines, and the effect size grows with turn index."></a>
+  <figcaption><b>Figure 9.</b> Simulation quality across conversation turns, scored by an LLM judge from 1 to 5 with backbones and personas held fixed. A measures user persona specificity and D assistant personalization; B and E measure topic depth over cumulative windows. C and F report Cohen's <i>d</i>, with positive values favoring M2D-Sim; <i>r</i> gives the correlation with turn index. Rows show 20 turns (top) and 40 turns (bottom).</figcaption>
+</figure>
+
+<h3 id="supervision-views">Dialogue and QA supervision teach complementary skills</h3>
+<p>We fine-tune Llama-3.1-8B-Instruct on dialogue examples alone, QA examples alone, or the full mixture. The dialogue and full-mixture conditions use a multi-turn format that supervises every assistant turn, whereas the QA-only condition serializes the conversation into one user message and supervises only the answer. Dialogue-only training leads on both generation tasks but leaves PersonaMem-v2 multiple choice near the base model, and QA-only training leads on multiple choice. <strong>The full mixture reaches the highest ToM average</strong>, 10.8 points above dialogue-only training, and keeps generation within 0.6 points of it, although answer turns hold only 3% of its supervised tokens.</p>
+<div class="post-table-wrap">
+  <table class="post-table scroll">
+    <thead>
+      <tr class="groups"><th></th><th colspan="2"><span>Supervised tokens</span></th><th colspan="2"><span>Question answering</span></th><th colspan="2"><span>Generation</span></th></tr>
+      <tr><th>Training data</th><th class="num">Non-answer</th><th class="num">Answer</th><th class="num">PM-v2 MCQ</th><th class="num">ToM avg.</th><th class="num">PrefEval</th><th class="num">PM-v2</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Base model</td><td class="num">0</td><td class="num">0</td><td class="num">23.9</td><td class="num">40.5</td><td class="num">24.5</td><td class="num">33.9</td></tr>
+      <tr><td>Dialogue only (multi-turn)</td><td class="num">17.7M</td><td class="num">0</td><td class="num">24.8</td><td class="num">46.3</td><td class="num"><strong>66.0</strong></td><td class="num"><strong>45.8</strong></td></tr>
+      <tr><td>QA only (single-turn)</td><td class="num">0</td><td class="num">0.23M</td><td class="num"><strong>38.6</strong></td><td class="num">52.3</td><td class="num">22.7</td><td class="num">31.7</td></tr>
+      <tr class="ours"><td><strong>Full mixture (multi-turn)</strong></td><td class="num">22.9M</td><td class="num">0.7M</td><td class="num">37.5</td><td class="num"><strong>57.1</strong></td><td class="num">65.4</td><td class="num">45.6</td></tr>
+      <tr class="split"><td>Base model</td><td class="num">0</td><td class="num">0</td><td class="num">23.1</td><td class="num nd">–</td><td class="num">21.3</td><td class="num">21.1</td></tr>
+      <tr><td>QA only, 2.0k examples (multi-turn)</td><td class="num">3.1M</td><td class="num">0.33M</td><td class="num"><strong>31.5</strong></td><td class="num nd">–</td><td class="num"><strong>57.3</strong></td><td class="num"><strong>29.1</strong></td></tr>
+    </tbody>
+  </table>
+  <p class="table-foot"><b>Table 6.</b> Supervision views. Accuracy (%) of Llama-3.1-8B-Instruct trained on each view or both; the ToM average is the mean of ToMi and the two BigToM tasks. The lower block is evaluated in a separate harness. <strong>Bold</strong> marks the best entry per column in each block.</p>
+</div>
+<p>QA-only training falls below the base model on generation because of its single-turn format: 2,000 QA examples from the mixture in the multi-turn format raise PrefEval generation from 21.3 to 57.3 (lower block).</p>
+</section>
+
+<!-- ============ Discussion ============ -->
+<section>
+<h2 id="discussion">Discussion</h2>
+<p><strong>Why a student that never sees the state benefits.</strong> The student learns the Oracle's responses averaged over the states consistent with the visible conversation. State-specific details average out, but behavior that the Oracle shows across users survives, such as identifying the user's constraints and avoiding options that conflict with them. The ablations match this account: the gain requires the served user's state, is largest for preferences stated explicitly in the visible conversation, and persists when that statement lies 70 turns back. The account is also consistent with M2D-Chat exceeding GPT-4o-mini on PrefEval generation (56.8 versus 21.1) even though GPT-4o-mini wrote every training target: it wrote those targets with the state, and the benchmark gives it none.</p>
+<p><strong>The gains do not depend on the evaluation format.</strong> Part of the QA view shares the four-option interface of PersonaMem. Dialogue-only training, which contains no QA example, matches the full mixture on both generation tasks, the state-access students learn from dialogue alone, and ALOE and MultiChallenge use formats absent from training. No QA example in the mixture matches an evaluation item under 8-gram or embedding-similarity criteria.</p>
+<p><strong>Transfer to theory of mind depends on the backbone.</strong> Training on ToM data often fails to transfer to other ToM benchmarks. M2D-Corpus contains no ToM questions, yet Qwen and Llama improve on all three tasks, and the gain appears in the BigToM setting where the story states the agent's initial belief, which the benchmark's authors identify as the hardest: Forward Belief rises from 20.0 to 49.0 at 7B and from 12.0 to 17.5 at 14B. OLMo improves on ToMi and on every personalization metric but loses 8.2 and 7.0 points on the two BigToM tasks, so gains in personalized assistance can coexist with losses in belief and action prediction.</p>
+</section>
+
+<!-- ============ Conclusion ============ -->
+<section>
+<h2 id="conclusion">Conclusion</h2>
+<p>Mind2Dialogue addresses the supervision gap in human-aware training by constructing interactions in which an assistant directly observes the state of the user it serves. Shared-state user simulation tells the Oracle why a user acts, and privileged distillation transfers the resulting state-informed assistance to students that never see the state. Training on M2D-Corpus improves every reported personalization metric across three model families, with scores that grow with the amount of simulated data, and improves belief and action prediction on Qwen and Llama; OLMo shows that personalization gains can coexist with losses in mental-state reasoning. Controlled comparisons show that the benefit requires the Oracle to see the served user's own state, and the gains extend to a 14B backbone and two multi-turn interaction benchmarks.</p>
+<p>Future work should elicit real users' intentions and identify useful supervision in everyday conversations while protecting privacy and users' control over their data. Combining such real experience with simulation could yield AI collaborators that understand people's intentions and support their goals over time.</p>
+</section>
+
+<!-- ============ References ============ -->
+<section>
+<h2 id="references">References</h2>
+<ol class="references">
+  <li id="ref-1">D. Lopez-Paz, L. Bottou, B. Schölkopf, V. Vapnik. Unifying distillation and privileged information. <i>ICLR</i>, 2016.</li>
+  <li id="ref-2">B. Jiang et al. Know Me, Respond to Me: Benchmarking LLMs for Dynamic User Profiling and Personalized Responses at Scale. <a href="https://arxiv.org/abs/2504.14225">arXiv:2504.14225</a>, 2025.</li>
+  <li id="ref-3">B. Jiang et al. PersonaMem-v2: Towards Personalized Intelligence via Learning Implicit User Personas and Agentic Memory. <a href="https://arxiv.org/abs/2512.06688">arXiv:2512.06688</a>, 2025.</li>
+  <li id="ref-4">S. Zhao, M. Hong, Y. Liu, D. Hazarika, K. Lin. Do LLMs Recognize Your Preferences? Evaluating Personalized Preference Following in LLMs. <i>ICLR</i>, 2025.</li>
+  <li id="ref-5">M. Le, Y-L. Boureau, M. Nickel. Revisiting the Evaluation of Theory of Mind through Question Answering. <i>EMNLP-IJCNLP</i>, 2019.</li>
+  <li id="ref-6">K. Gandhi, J.-P. Fränken, T. Gerstenberg, N. D. Goodman. Understanding Social Reasoning in Language Models with Language Models. <i>NeurIPS</i>, 2023.</li>
+  <li id="ref-7">D. C. Funder. Towards a resolution of the personality triad: Persons, situations, and behaviors. <i>Journal of Research in Personality</i>, 2006.</li>
+  <li id="ref-8">W. Mischel, Y. Shoda. A cognitive-affective system theory of personality: Reconceptualizing situations, dispositions, dynamics, and invariance in personality structure. <i>Psychological Review</i>, 1995.</li>
+  <li id="ref-9">R. Shelby, F. Diaz, V. Prabhakaran. Taxonomy of User Needs and Actions. <a href="https://arxiv.org/abs/2510.06124">arXiv:2510.06124</a>, 2025.</li>
+  <li id="ref-10">V. Vapnik, A. Vashist. A new learning paradigm: Learning using privileged information. <i>Neural Networks</i>, 2009.</li>
+  <li id="ref-11">C. Nie, C. Fu, Y. Zhang, H. Yang, C. Shan. PersonaVLM: Long-Term Personalized Multimodal LLMs. <i>CVPR</i>, 2026.</li>
+  <li id="ref-12">S. Wu et al. HumanLM: Simulating Users with State Alignment Beats Response Imitation. <a href="https://arxiv.org/abs/2603.03303">arXiv:2603.03303</a>, 2026.</li>
+  <li id="ref-13">Y. Ma et al. Synthetic Interaction Data for Scalable Personalization in Large Language Models. <a href="https://arxiv.org/abs/2602.12394">arXiv:2602.12394</a>, 2026.</li>
+  <li id="ref-14">P. Chhikara et al. Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory. <a href="https://arxiv.org/abs/2504.19413">arXiv:2504.19413</a>, 2025.</li>
+  <li id="ref-15">Z. Zhang, C. Jin, M. Y. Jia, S. Zhang, T. Shu. AutoToM: Scaling Model-based Mental Inference via Automated Agent Modeling. <i>NeurIPS</i>, 2025.</li>
+  <li id="ref-16">H. Kim et al. Hypothesis-Driven Theory-of-Mind Reasoning for Large Language Models. <a href="https://arxiv.org/abs/2502.11881">arXiv:2502.11881</a>, 2025.</li>
+  <li id="ref-17">S. Wu et al. Aligning LLMs with Individual Preferences via Interaction. <a href="https://arxiv.org/abs/2410.03642">arXiv:2410.03642</a>, 2024.</li>
+  <li id="ref-18">V. Sirdeshmukh et al. MultiChallenge: A Realistic Multi-Turn Conversation Evaluation Benchmark Challenging to Frontier LLMs. <a href="https://arxiv.org/abs/2501.17399">arXiv:2501.17399</a>, 2025.</li>
+</ol>
+</section>
+
+<!-- ============ Citation ============ -->
+<section>
+<h2 id="citation">Citation</h2>
+<div class="cite-block">
+<button type="button" class="copy-btn">copy</button>
+<pre id="bibtex">@misc{wang2026mind2dialoguetraininghumanawarelanguage,
       title={Mind2Dialogue: Training Human-Aware Language Models by Simulating User Mental States},
       author={Zixuan Wang and Yufan Zhou and Jinzhou Tang and Xinle Yu and Chengjun Wu and Lyumanshan Ye and Zhaoxiang Feng and Letian Peng and Adyasha Patra and Fan Bai and Enze Ma and Zhengding Hu and Jianyang Gu and Zhao Wang and Yufei Ding and Jingbo Shang and Tianmin Shu and Zhiting Hu and Zhen Wang},
       year={2026},
@@ -135,8 +838,401 @@ footer{display:flex;justify-content:space-between;gap:16px;padding:12px 0 28px;f
       archivePrefix={arXiv},
       primaryClass={cs.CL},
       url={https://arxiv.org/abs/2609.15972},
-}</pre></details>
-<footer><span><a href="mailto:ziw178@ucsd.edu">ziw178@ucsd.edu</a> · <a href="mailto:zhenwang.work@gmail.com">zhenwang.work@gmail.com</a></span><span>arXiv · 2026</span></footer>
+}</pre>
+</div>
+<p class="page-foot">Code and data: <a href="https://github.com/wannabeyourfriend/mind2dialogue">github.com/wannabeyourfriend/mind2dialogue</a> · <a href="https://huggingface.co/datasets/wannabeyourfriend-hf/mind2dialogue">Hugging Face dataset</a></p>
+</section>
+
+</div>
+</div>
 </main>
+
+<script>
+// Theme toggle: an explicit choice is stored; otherwise the system setting applies.
+(function(){
+  const root = document.documentElement;
+  const btn = document.querySelector('.theme-btn');
+  const mq = matchMedia('(prefers-color-scheme: dark)');
+  const current = () => root.dataset.theme || (mq.matches ? 'dark' : 'light');
+  function sync(){
+    const t = current();
+    btn.textContent = t;
+    btn.setAttribute('aria-label', 'Color theme: ' + t + '. Switch to ' + (t === 'dark' ? 'light' : 'dark') + '.');
+    document.dispatchEvent(new Event('themechange'));
+  }
+  btn.addEventListener('click', () => {
+    root.dataset.theme = current() === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('m2d-theme', root.dataset.theme); } catch (e) {}
+    sync();
+  });
+  mq.addEventListener('change', sync);
+  sync();
+})();
+
+// Oracle / student view of the corpus sample.
+(function(){
+  const demo = document.getElementById('demo');
+  const bO = document.getElementById('btn-oracle');
+  const bS = document.getElementById('btn-student');
+  const note = document.getElementById('viewnote');
+  function set(student){
+    demo.classList.toggle('student', student);
+    bO.classList.toggle('active', !student);
+    bS.classList.toggle('active', student);
+    bO.setAttribute('aria-pressed', String(!student));
+    bS.setAttribute('aria-pressed', String(student));
+    note.innerHTML = student
+      ? 'The student sees this dialogue plus the persona profile, never the state cards. It is trained to reproduce the Oracle\'s responses from that input alone.'
+      : 'The dashed cards are the evolving state <i>s<sub>t</sub></i>, privileged at training time and withheld from the student.';
+  }
+  bO.addEventListener('click', () => set(false));
+  bS.addEventListener('click', () => set(true));
+})();
+
+// Contents rail: highlight the section in view and open its group.
+(function(){
+  const links = Array.from(document.querySelectorAll('.post-rail a[href^="#"]'));
+  const pairs = links.map(a => [a, document.getElementById(a.hash.slice(1))]).filter(p => p[1]);
+  let current = null;
+  function update(){
+    const trigger = window.innerHeight * 0.3;
+    let pick = pairs[0];
+    for (const p of pairs){
+      if (p[1].getBoundingClientRect().top - trigger <= 0) pick = p; else break;
+    }
+    if (pick === current) return;
+    if (current) current[0].removeAttribute('aria-current');
+    pick[0].setAttribute('aria-current', 'location');
+    const group = pick[0].closest('.rail-group');
+    document.querySelectorAll('.rail-group').forEach(g => g.classList.toggle('is-open', g === group));
+    current = pick;
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+})();
+
+// Copy the BibTeX entry.
+(function(){
+  const btn = document.querySelector('.copy-btn');
+  btn.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(document.getElementById('bibtex').textContent);
+    btn.textContent = 'copied';
+    setTimeout(() => { btn.textContent = 'copy'; }, 1600);
+  });
+})();
+
+// Charts drawn from the paper's main results table (Table 3 here) and its model-scale table.
+(function(){
+  const NS = 'http://www.w3.org/2000/svg';
+  const FRACTIONS = ['Base', '⅛', '¼', '½', 'All'];
+  const FRACTION_NAMES = ['base model', '⅛ of the mixture', '¼ of the mixture', '½ of the mixture', 'full mixture'];
+  const BACKBONES = [
+    { id: 'qwen', name: 'Qwen2.5-7B-Instruct', short: 'Qwen2.5-7B', color: '--s1', marker: 'circle' },
+    { id: 'llama', name: 'Llama-3.1-8B-Instruct', short: 'Llama-3.1-8B', color: '--s2', marker: 'triangle' },
+    { id: 'olmo', name: 'OLMo-3-7B-Instruct', short: 'OLMo-3-7B', color: '--s3', marker: 'square' },
+  ];
+  const SCALING = {
+    personalization: [
+      { title: 'PersonaMem-v1', sub: 'multiple choice', series: {
+        qwen: [49.9, 52.8, 54.2, 55.3, 56.4], llama: [42.1, 44.8, 45.7, 46.2, 48.4], olmo: [37.2, 37.4, 41.8, 41.8, 42.8] } },
+      { title: 'PersonaMem-v2', sub: 'multiple choice', series: {
+        qwen: [32.0, 34.5, 38.3, 38.5, 42.0], llama: [23.9, 34.2, 36.4, 37.4, 37.5], olmo: [30.1, 36.0, 37.9, 39.8, 40.3] } },
+      { title: 'PrefEval', sub: 'generation', series: {
+        qwen: [23.4, 36.5, 37.2, 37.9, 56.8], llama: [24.5, 38.3, 56.0, 61.6, 65.4], olmo: [52.5, 61.8, 68.7, 75.3, 79.1] } },
+      { title: 'PrefEval', sub: 'classification', series: { qwen: [62.0, 63.5, 67.3, 75.8, 78.9] } },
+      { title: 'PersonaMem-v2', sub: 'generation', series: { llama: [33.9, 44.0, 45.3, 45.3, 45.6] } },
+    ],
+    tom: [
+      { title: 'ToMi', sub: '', series: {
+        qwen: [80.5, null, null, null, 82.3], llama: [63.6, 67.2, 69.3, 70.1, 70.6], olmo: [78.1, null, null, null, 80.3] } },
+      { title: 'BigToM', sub: 'Forward Belief', series: {
+        qwen: [31.0, 36.5, 39.5, 42.0, 44.0], llama: [18.5, 30.5, 36.4, 40.9, 43.3], olmo: [30.2, null, null, null, 22.0] } },
+      { title: 'BigToM', sub: 'Forward Action', series: {
+        qwen: [23.5, null, null, null, 31.0], llama: [39.5, 46.3, 51.0, 54.0, 57.3], olmo: [59.2, null, null, null, 52.2] } },
+    ],
+  };
+  const MODEL_SCALE = {
+    accuracy: { domain: [0, 70], step: 10, digits: 1, groups: [
+      { title: 'PrefEval', sub: 'generation', rows: [
+        { size: '7B', base: 22.3, ours: 52.3, gain: '+30.0' }, { size: '14B', base: 29.0, ours: 62.8, gain: '+33.8' } ] },
+      { title: 'PersonaMem-v1', sub: 'multiple choice', rows: [
+        { size: '7B', base: 49.2, ours: 51.8, gain: '+2.5' }, { size: '14B', base: 56.7, ours: 60.6, gain: '+3.9' } ] },
+      { title: 'PersonaMem-v2', sub: 'multiple choice', rows: [
+        { size: '7B', base: 33.7, ours: 37.0, gain: '+3.3' }, { size: '14B', base: 36.7, ours: 39.7, gain: '+3.0' } ] },
+      { title: 'MultiChallenge', sub: 'mean pass rate', rows: [
+        { size: '7B', base: 14.1, ours: 18.0, gain: '+3.9' }, { size: '14B', base: 13.4, ours: 20.2, gain: '+6.9' } ] },
+      { title: 'BigToM', sub: 'Forward Belief', rows: [
+        { size: '7B', base: 20.0, ours: 49.0, gain: '+29.0' }, { size: '14B', base: 12.0, ours: 17.5, gain: '+5.5' } ] },
+    ] },
+    aloe: { domain: [2.4, 3.4], step: 0.2, digits: 2, groups: [
+      { title: 'ALOE', sub: 'alignment, 1 to 5', rows: [
+        { size: '7B', base: 2.60, ours: 2.98, gain: '+0.38' }, { size: '14B', base: 3.10, ours: 3.20, gain: '+0.10' } ] },
+    ] },
+  };
+
+  const token = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  function svg(tag, attrs, parent){
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function html(tag, cls, text, parent){
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function svgText(parent, x, y, text, attrs){
+    const t = svg('text', Object.assign({ x, y }, attrs || {}), parent);
+    t.textContent = text;
+    return t;
+  }
+  function niceTicks(lo, hi, count){
+    const raw = (hi - lo) / count;
+    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const r = raw / mag;
+    const step = (r >= 7.5 ? 10 : r >= 3.5 ? 5 : r >= 1.5 ? 2 : 1) * mag;
+    const start = Math.floor(lo / step) * step, end = Math.ceil(hi / step) * step;
+    const ticks = [];
+    for (let v = start; v <= end + step / 1e6; v += step) ticks.push(+v.toFixed(6));
+    return { lo: start, hi: end, ticks };
+  }
+  function signed(v){
+    const r = Math.round(v * 10) / 10;
+    return (r < 0 ? '−' : '+') + Math.abs(r).toFixed(1);
+  }
+  function marker(parent, shape, x, y, fill, ring){
+    const style = { fill, stroke: ring, 'stroke-width': 2 };
+    if (shape === 'circle') return svg('circle', Object.assign({ cx: x, cy: y, r: 4.5 }, style), parent);
+    if (shape === 'square') return svg('rect', Object.assign({ x: x - 4.3, y: y - 4.3, width: 8.6, height: 8.6, rx: 1.5 }, style), parent);
+    const s = 5.8;
+    return svg('path', Object.assign({ d: `M${x},${y - s}L${x + s},${y + s * 0.72}L${x - s},${y + s * 0.72}Z`, 'stroke-linejoin': 'round' }, style), parent);
+  }
+  function legendKey(parent, label, color, shape, dotted){
+    const k = html('span', 'key', null, parent);
+    const g = svg('svg', { width: 30, height: 12, 'aria-hidden': 'true' }, k);
+    const line = { x1: 2, y1: 6, x2: 28, y2: 6, stroke: color, 'stroke-width': 2, 'stroke-linecap': 'round' };
+    if (dotted) Object.assign(line, { 'stroke-dasharray': '0 5' });
+    svg('line', line, g);
+    if (shape) marker(g, shape, 15, 6, color, token('--ground'));
+    html('span', null, label, k);
+  }
+  function drawLegends(){
+    document.querySelectorAll('[data-legend]').forEach(box => {
+      box.replaceChildren();
+      const kind = box.dataset.legend;
+      if (kind === 'dumbbell'){
+        for (const [label, color] of [['Base model', token('--base-dot')], ['Trained on M2D-Corpus', token('--ours-dot')]]){
+          const k = html('span', 'key', null, box);
+          const g = svg('svg', { width: 12, height: 12, 'aria-hidden': 'true' }, k);
+          svg('circle', { cx: 6, cy: 6, r: 5, fill: color }, g);
+          html('span', null, label, k);
+        }
+        return;
+      }
+      for (const b of BACKBONES) legendKey(box, b.name, token(b.color), b.marker, false);
+      if (kind === 'backbones-dotted') legendKey(box, 'Base and full mixture only', token('--muted'), null, true);
+    });
+  }
+
+  function showTip(fig, tip, anchor, x, y, head, rows){
+    tip.replaceChildren();
+    html('div', 'tip-head', head, tip);
+    for (const r of rows){
+      const row = html('div', 'tip-row', null, tip);
+      const k = svg('svg', { width: 14, height: 8, 'aria-hidden': 'true' }, row);
+      if (r.key) svg('line', { x1: 1, y1: 4, x2: 13, y2: 4, stroke: r.key, 'stroke-width': 2.5, 'stroke-linecap': 'round' }, k);
+      html('b', null, r.value, row);
+      html('span', null, r.label, row);
+    }
+    tip.hidden = false;
+    const fr = fig.getBoundingClientRect(), ar = anchor.getBoundingClientRect();
+    const ax = ar.left - fr.left + x, ay = ar.top - fr.top + y;
+    let left = ax + 14;
+    if (left + tip.offsetWidth > fr.width) left = ax - tip.offsetWidth - 14;
+    tip.style.left = Math.max(0, left) + 'px';
+    tip.style.top = Math.max(0, Math.min(ay - 12, fr.height - tip.offsetHeight)) + 'px';
+  }
+
+  function drawLinePanel(host, panel, fig, tip){
+    host.replaceChildren();
+    const head = html('div', 'panel-head', null, host);
+    html('span', 'panel-title', panel.title, head);
+    if (panel.sub) html('span', 'panel-sub', panel.sub, head);
+    const W = host.clientWidth, H = 178;
+    const m = { l: 30, r: 46, t: 10, b: 26 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const series = BACKBONES.filter(b => panel.series[b.id]);
+    const values = series.flatMap(b => panel.series[b.id].filter(v => v !== null));
+    const lo = Math.min(...values), hi = Math.max(...values);
+    const pad = Math.max((hi - lo) * 0.1, 1.5);
+    const sc = niceTicks(lo - pad, hi + pad, 4);
+    const X = i => m.l + pw * i / (FRACTIONS.length - 1);
+    const Y = v => m.t + ph * (1 - (v - sc.lo) / (sc.hi - sc.lo));
+    const name = panel.title + (panel.sub ? ' ' + panel.sub : '');
+    const summary = series.map(b => {
+      const v = panel.series[b.id];
+      return `${b.short} ${v[0].toFixed(1)} to ${v[4].toFixed(1)}`;
+    }).join(', ');
+    const root = svg('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, class: 'chart-svg', tabindex: 0,
+      role: 'img', 'aria-label': `${name}, accuracy from base model to full mixture: ${summary}. Use the arrow keys to step through fractions.` }, host);
+    const ground = token('--ground');
+    for (const t of sc.ticks){
+      svg('line', { x1: m.l, x2: m.l + pw, y1: Y(t), y2: Y(t), stroke: token('--grid'), 'stroke-width': 1, 'shape-rendering': 'crispEdges' }, root);
+      svgText(root, m.l - 7, Y(t) + 3.5, String(t), { 'text-anchor': 'end', class: 'tick' });
+    }
+    FRACTIONS.forEach((f, i) => svgText(root, X(i), H - 7, f, { 'text-anchor': 'middle', class: 'tick' }));
+    const cross = svg('line', { y1: m.t, y2: m.t + ph, stroke: token('--ink'), 'stroke-width': 1, opacity: 0 }, root);
+    const labels = [];
+    for (const b of series){
+      const v = panel.series[b.id], color = token(b.color);
+      const idx = v.map((x, i) => (x === null ? -1 : i)).filter(i => i >= 0);
+      for (let k = 0; k < idx.length - 1; k++){
+        const a = idx[k], c = idx[k + 1];
+        const seg = { x1: X(a), y1: Y(v[a]), x2: X(c), y2: Y(v[c]), stroke: color, 'stroke-width': 2, 'stroke-linecap': 'round' };
+        if (c > a + 1) seg['stroke-dasharray'] = '0 5.5';
+        svg('line', seg, root);
+      }
+      for (const i of idx) marker(root, b.marker, X(i), Y(v[i]), color, ground);
+      const last = idx[idx.length - 1];
+      labels.push({ x: X(last), py: Y(v[last]), y: Y(v[last]), text: signed(v[last] - v[idx[0]]) });
+    }
+    // Keep end labels apart; a displaced label gets a short leader back to its point.
+    labels.sort((a, b) => a.y - b.y);
+    for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 13) labels[i].y = labels[i - 1].y + 13;
+    const overflow = labels.length ? labels[labels.length - 1].y - (m.t + ph + 4) : 0;
+    if (overflow > 0) labels.forEach(l => { l.y -= overflow; });
+    for (const l of labels){
+      if (Math.abs(l.y - l.py) > 2) svg('line', { x1: l.x + 6, y1: l.py, x2: l.x + 10, y2: l.y, stroke: token('--ghost'), 'stroke-width': 1 }, root);
+      svgText(root, l.x + 12, l.y + 4, l.text, { class: 'end-label' });
+    }
+    const hit = svg('rect', { x: m.l - 12, y: 0, width: pw + 24, height: m.t + ph, fill: 'transparent' }, root);
+    let cur = -1;
+    function show(i){
+      cur = i;
+      cross.setAttribute('x1', X(i)); cross.setAttribute('x2', X(i)); cross.setAttribute('opacity', 0.3);
+      const rows = series.map(b => {
+        const v = panel.series[b.id][i];
+        return { key: token(b.color), value: v === null ? '–' : v.toFixed(1), label: v === null ? b.short + ' · not evaluated' : b.short };
+      });
+      showTip(fig, tip, root, X(i), m.t + 8, `${name} · ${FRACTION_NAMES[i]}`, rows);
+    }
+    function hide(){ cur = -1; cross.setAttribute('opacity', 0); tip.hidden = true; }
+    hit.addEventListener('pointermove', e => {
+      const r = root.getBoundingClientRect();
+      show(Math.max(0, Math.min(4, Math.round((e.clientX - r.left - m.l) / pw * 4))));
+    });
+    hit.addEventListener('pointerleave', hide);
+    root.addEventListener('focus', () => show(4));
+    root.addEventListener('blur', hide);
+    root.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight'){
+        e.preventDefault();
+        show(Math.max(0, Math.min(4, (cur < 0 ? 4 : cur) + (e.key === 'ArrowRight' ? 1 : -1))));
+      } else if (e.key === 'Escape') hide();
+    });
+  }
+
+  function drawDumbbell(host, spec, fig, tip){
+    host.replaceChildren();
+    const W = host.clientWidth;
+    // Narrow screens put each benchmark name on its own line above its rows.
+    const narrow = W < 560;
+    const m = { l: narrow ? 44 : 200, r: 58, t: 22, b: 6 };
+    const rowH = 26, gap = 16, headH = narrow ? 24 : 0;
+    const nRows = spec.groups.reduce((s, g) => s + g.rows.length, 0);
+    const H = m.t + nRows * rowH + spec.groups.length * headH + (spec.groups.length - 1) * gap + m.b;
+    const pw = W - m.l - m.r;
+    const [lo, hi] = spec.domain;
+    const X = v => m.l + pw * (v - lo) / (hi - lo);
+    const root = svg('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, class: 'chart-svg', tabindex: 0, role: 'img',
+      'aria-label': spec.groups.map(g => g.rows.map(r => `${g.title} ${g.sub}, Qwen2.5-${r.size}: ${r.base} to ${r.ours} (${r.gain})`).join('; ')).join('; ') }, host);
+    const ticks = [];
+    for (let v = lo; v <= hi + spec.step / 1e6; v += spec.step){
+      ticks.push(v);
+      svgText(root, X(v), 12, spec.digits === 1 ? String(Math.round(v)) : v.toFixed(1), { 'text-anchor': 'middle', class: 'tick' });
+    }
+    svgText(root, W, 12, 'Gain', { 'text-anchor': 'end', class: 'tick' });
+    const ground = token('--ground');
+    const rowsMeta = [];
+    let y = m.t;
+    spec.groups.forEach(g => {
+      if (narrow){
+        const head = svgText(root, 0, y + 16, g.title, { class: 'row-title' });
+        const sub = svg('tspan', { class: 'row-sub', dx: 8 }, head);
+        sub.textContent = g.sub;
+        y += headH;
+      } else {
+        svgText(root, 0, y + rowH / 2 + 5, g.title, { class: 'row-title' });
+        svgText(root, 0, y + rowH + rowH / 2 + 4, g.sub, { class: 'row-sub' });
+      }
+      for (const v of ticks){
+        svg('line', { x1: X(v), x2: X(v), y1: y - 3, y2: y + g.rows.length * rowH + 3, stroke: token('--grid'), 'stroke-width': 1, 'shape-rendering': 'crispEdges' }, root);
+      }
+      for (const r of g.rows){
+        const cy = y + rowH / 2;
+        svgText(root, m.l - (narrow ? 10 : 14), cy + 4, r.size, { 'text-anchor': 'end', class: 'size' });
+        svg('line', { x1: X(r.base), x2: X(r.ours), y1: cy, y2: cy, stroke: token('--connector'), 'stroke-width': 2, 'stroke-linecap': 'round' }, root);
+        svg('circle', { cx: X(r.base), cy, r: 5, fill: token('--base-dot'), stroke: ground, 'stroke-width': 2 }, root);
+        svg('circle', { cx: X(r.ours), cy, r: 5, fill: token('--ours-dot'), stroke: ground, 'stroke-width': 2 }, root);
+        svgText(root, W, cy + 4, r.gain, { 'text-anchor': 'end', class: 'gain' });
+        const hit = svg('rect', { x: m.l - 40, y, width: W - m.l + 40, height: rowH, fill: 'transparent' }, root);
+        const meta = { g, r, cy };
+        rowsMeta.push(meta);
+        hit.addEventListener('pointermove', () => showRow(meta));
+        hit.addEventListener('pointerleave', () => { tip.hidden = true; });
+        y += rowH;
+      }
+      y += gap;
+    });
+    function showRow(meta){
+      const { g, r, cy } = meta;
+      showTip(fig, tip, root, X(Math.max(r.base, r.ours)), cy - 10, `Qwen2.5-${r.size} · ${g.title} ${g.sub}`, [
+        { key: token('--base-dot'), value: r.base.toFixed(spec.digits), label: 'Base model' },
+        { key: token('--ours-dot'), value: r.ours.toFixed(spec.digits), label: 'Trained on M2D-Corpus' },
+        { key: null, value: r.gain, label: 'Gain' },
+      ]);
+    }
+    let cur = -1;
+    root.addEventListener('focus', () => { cur = 0; showRow(rowsMeta[0]); });
+    root.addEventListener('blur', () => { tip.hidden = true; });
+    root.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+        e.preventDefault();
+        cur = Math.max(0, Math.min(rowsMeta.length - 1, cur + (e.key === 'ArrowDown' ? 1 : -1)));
+        showRow(rowsMeta[cur]);
+      } else if (e.key === 'Escape') tip.hidden = true;
+    });
+  }
+
+  const jobs = [];
+  document.querySelectorAll('.chart-fig').forEach(fig => {
+    const tip = html('div', 'chart-tip', null, fig);
+    tip.hidden = true;
+    tip.setAttribute('aria-hidden', 'true');
+    fig.querySelectorAll('[data-scaling]').forEach(grid => {
+      const note = grid.querySelector('[data-note]');
+      SCALING[grid.dataset.scaling].forEach(panel => {
+        const host = html('div', 'chart-panel', null, null);
+        grid.insertBefore(host, note);
+        jobs.push({ host, draw: () => drawLinePanel(host, panel, fig, tip) });
+      });
+    });
+    fig.querySelectorAll('[data-dumbbell]').forEach(host => {
+      jobs.push({ host, draw: () => drawDumbbell(host, MODEL_SCALE[host.dataset.dumbbell], fig, tip) });
+    });
+  });
+  function drawAll(){ drawLegends(); jobs.forEach(j => { j.width = j.host.clientWidth; j.draw(); }); }
+  const ro = new ResizeObserver(() => {
+    jobs.forEach(j => { if (j.host.clientWidth !== j.width){ j.width = j.host.clientWidth; j.draw(); } });
+  });
+  jobs.forEach(j => ro.observe(j.host));
+  document.addEventListener('themechange', drawAll);
+  drawAll();
+})();
+</script>
 </body>
 </html>

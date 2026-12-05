@@ -19,15 +19,18 @@ ASSETS = ROOT / "docs" / "assets"
 MAX_WIDTH = 2400
 
 # paper figure PDF -> project-page asset name
+# The data-scaling and model-scale charts are drawn in the page itself from the paper's tables.
 FIGURES = {
     "overview": "overview",
     "framework": "framework",
-    "composition_scenario": "scenarios",
-    "composition_specialization": "personas",
-    "mode_distribution": "modes",
-    "state_prompting_ablation": "pilot",
-    "scaling_in_domain_1": "scaling",
-    "scaling_zero_shot": "transfer",
+    "stats_scenario_taxonomy": "scenario_taxonomy",
+    "stats_category_coverage": "category_coverage",
+    "stats_persona_specialization": "persona_specialization",
+    "stats_persona_country": "persona_country",
+    "stats_turns": "turns",
+    "stats_user_length": "user_length",
+    "stats_assistant_length": "assistant_length",
+    "state_prompting_ablation": "simulation_quality",
 }
 
 
