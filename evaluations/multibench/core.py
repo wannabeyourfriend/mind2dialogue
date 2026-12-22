@@ -8,11 +8,12 @@ import os
 import re
 import sys
 import time
+from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Callable, Sequence
+from typing import Any
 
 from openai import OpenAI
 from tqdm import tqdm
@@ -247,12 +248,7 @@ BENCHMARKS = [
 
 
 def _load(bench: str) -> ModuleType:
-    try:
-        return importlib.import_module(f"multibench.benchmarks.{bench}.run")
-    except ModuleNotFoundError as e:
-        raise SystemExit(
-            f"Unknown or unimportable benchmark '{bench}'. Known: {BENCHMARKS}\nImport error: {e}"
-        )
+    return importlib.import_module(f"multibench.benchmarks.{bench}.run")
 
 
 def main(argv: list[str] | None = None) -> int:

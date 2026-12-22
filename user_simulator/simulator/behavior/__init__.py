@@ -9,23 +9,23 @@ concerns:
   * block      — render the selected behavior into the XML guidance block
 """
 
+from user_simulator.simulator.behavior.block import (
+    _extract_bullets,
+    _infer_disclosure_stage,
+    _make_behavior_block,
+)
 from user_simulator.simulator.behavior.library import (
-    _BEHAVIORS,
     _BEHAVIOR_ORDER,
-    _SIM_PROJECTION,
-    _DEFAULT_BEHAVIOR,
     _BEHAVIOR_SPEC,
+    _BEHAVIORS,
+    _CTRL_SYSTEM_RENDERED,
+    _DEFAULT_BEHAVIOR,
+    _MODE_RANK,
+    _SIM_PROJECTION,
     _TMPL_CTRL_SYSTEM,
     _TMPL_CTRL_USER,
-    _CTRL_SYSTEM_RENDERED,
-    _MODE_RANK,
-    _load_behaviors,
     _build_behavior_catalog,
-)
-from user_simulator.simulator.behavior.block import (
-    _make_behavior_block,
-    _infer_disclosure_stage,
-    _extract_bullets,
+    _load_behaviors,
 )
 from user_simulator.simulator.behavior.selection import (
     _select_behavior_random,

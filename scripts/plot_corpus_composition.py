@@ -3,7 +3,10 @@
 Both panels describe the 6,330-conversation deep-scenario analysis subset.
 """
 
-import json, math, pathlib
+import json
+import math
+import pathlib
+
 import matplotlib
 
 matplotlib.use("Agg")
@@ -45,11 +48,11 @@ def donut(ax, counts, colors, explode, labels, title, pct_floor=3.0):
         )
 
     named = []
-    for w, c, l in zip(wedges, counts, labels):
-        if not l:
+    for w, c, label in zip(wedges, counts, labels):
+        if not label:
             continue
         a = math.radians((w.theta1 + w.theta2) / 2)
-        named.append((l, c, w.center[0] + math.cos(a), w.center[1] + math.sin(a)))
+        named.append((label, c, w.center[0] + math.cos(a), w.center[1] + math.sin(a)))
 
     right = [t for t in named if t[2] >= 0]
     left = [t for t in named if t[2] < 0]
@@ -64,7 +67,7 @@ def donut(ax, counts, colors, explode, labels, title, pct_floor=3.0):
         ys = [top - i * (2 * top / (n - 1)) for i in range(n)] if n > 1 else [0.0]
         sgn = 1 if side == "right" else -1
         xt = sgn * 1.42
-        for (l, c, x0, y0), y in zip(group, ys):
+        for (label, c, x0, y0), y in zip(group, ys):
             xb = x0 + sgn * 0.30
             ax.plot(
                 [xt, xb, x0],
@@ -79,7 +82,7 @@ def donut(ax, counts, colors, explode, labels, title, pct_floor=3.0):
             ax.text(
                 xt + sgn * 0.06,
                 y,
-                f"{l}   {100.0 * c / total:.1f}%",
+                f"{label}   {100.0 * c / total:.1f}%",
                 ha="left" if side == "right" else "right",
                 va="center",
                 fontsize=13.8,

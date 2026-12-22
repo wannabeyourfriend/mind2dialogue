@@ -24,7 +24,7 @@ from typing import Literal
 
 from user_simulator.data import LLM, Persona
 
-from .checks import check_schema, check_structure, check_state_trajectory, check_profile_binding
+from .checks import check_profile_binding, check_schema, check_state_trajectory, check_structure
 from .judges import judge_persona_consistency, judge_profile_conflict
 
 Tier = Literal["A", "B", "C"]

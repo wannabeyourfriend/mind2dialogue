@@ -36,7 +36,6 @@ from ...core import (
     client_from_args,
     ensure_dir,
 )
-
 from .utils.common_utils import (
     ALL_TOPICS,
     extract_multi_turn_conversation,
@@ -45,7 +44,6 @@ from .utils.explicit_utils import (
     create_user_pref_message,
     get_question_prompt,
 )
-
 
 JUDGE_PROMPT_DIR = Path(__file__).parent / "error_type"
 JUDGE_FILES = {
@@ -214,9 +212,9 @@ def stage_cls(client: LLMClient, args) -> Path:
         raise NotImplementedError("Only --pref-form=explicit currently migrated for cls.")
 
     from .utils.utils_mcq import (
-        shuffle_options,
-        get_question_prompt_mcq,
         extract_choice,
+        get_question_prompt_mcq,
+        shuffle_options,
     )
 
     topic_data = _load_topic_data(args.pref_form, args.topic)

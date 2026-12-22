@@ -4,22 +4,18 @@ For each behavior in the library, renders the full <behavior_injection> block
 at each disclosure stage (minimal/standard/full), showing exactly what the
 model sees including few-shot examples.
 
-Usage: uv run python tests/test_behavior_block.py
-       uv run python tests/test_behavior_block.py --behavior analysis
-       uv run python tests/test_behavior_block.py --stage full
+Usage: uv run python scripts/print_behavior_blocks.py
+       uv run python scripts/print_behavior_blocks.py --behavior analysis
+       uv run python scripts/print_behavior_blocks.py --stage full
 """
 
-import argparse, sys
-from pathlib import Path
-
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+import argparse
+import sys
 
 from user_simulator.simulator import (
-    _BEHAVIORS,
     _BEHAVIOR_ORDER,
+    _BEHAVIORS,
     _make_behavior_block,
-    _infer_disclosure_stage,
 )
 
 SEP = "=" * 80

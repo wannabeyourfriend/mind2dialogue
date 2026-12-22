@@ -47,7 +47,7 @@ _PERSONAMEM_RECALL_SUFFIX = (
 
 def _det_seed(persona_id: str, scenario_id: str, style: str) -> int:
     """Deterministic per-(persona, scenario, style) seed for reproducible shuffle."""
-    h = hashlib.sha256(f"{persona_id}|{scenario_id}|{style}".encode("utf-8")).hexdigest()
+    h = hashlib.sha256(f"{persona_id}|{scenario_id}|{style}".encode()).hexdigest()
     return int(h[:16], 16)
 
 
