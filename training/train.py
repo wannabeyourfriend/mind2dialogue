@@ -20,8 +20,13 @@ from pathlib import Path
 import yaml
 
 DEFAULT_TARGET_MODULES = [
-    "q_proj", "k_proj", "v_proj", "o_proj",
-    "gate_proj", "up_proj", "down_proj",
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj",
 ]
 
 
@@ -42,6 +47,7 @@ def read_training_rows(path):
     path = Path(path)
     if path.suffix == ".parquet":
         import pyarrow.parquet as pq
+
         return pq.read_table(path).to_pylist()
     text = path.read_text()
     if path.suffix == ".jsonl":
@@ -204,6 +210,7 @@ def train(cfg):
 
     if cfg.get("chat_template"):
         from unsloth.chat_templates import get_chat_template
+
         tokenizer = get_chat_template(tokenizer, chat_template=cfg["chat_template"])
 
     data_path = cfg["data"]
@@ -258,7 +265,9 @@ def train(cfg):
     instr = cfg.get("instruction_part", "<|im_start|>user\n")
     resp = cfg.get("response_part", "<|im_start|>assistant\n")
     trainer = train_on_responses_only(
-        trainer, instruction_part=instr, response_part=resp,
+        trainer,
+        instruction_part=instr,
+        response_part=resp,
     )
 
     counting = TokenCountingCollator(trainer.data_collator)
@@ -272,7 +281,9 @@ def train(cfg):
     tokenizer.save_pretrained(str(final_dir))
 
     if cfg.get("save_merged_16bit"):
-        model.save_pretrained_merged(str(out_dir / "merged_16bit"), tokenizer, save_method="merged_16bit")
+        model.save_pretrained_merged(
+            str(out_dir / "merged_16bit"), tokenizer, save_method="merged_16bit"
+        )
     meta["total_optimized_tokens"] = counting.total
     (out_dir / "run_meta.json").write_text(json.dumps(meta, indent=2))
 

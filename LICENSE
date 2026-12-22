@@ -20,8 +20,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-The released data artifacts under `data/` are licensed separately under
-CC-BY-4.0; see `data/LICENSE-DATA` if present, otherwise CC-BY-4.0 applies.
+The Mind2Dialogue authors license their contributions under `data/` and
+`samples/` under CC-BY-4.0. The upstream prompts in the `original` field of
+`data/rewritten_prompts/` keep the licenses of their source datasets, which
+`data/rewritten_prompts/README.md` lists.
 
 Third-party evaluation files retain their original licenses and notices:
 - evaluations/multibench/benchmarks/prefeval/: adapted upstream helpers and

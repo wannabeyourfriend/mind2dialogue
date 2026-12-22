@@ -1,8 +1,8 @@
 import unittest
 
+import user_simulator.simulator as simulator
 from user_simulator.data import Persona, format_conversation
 from user_simulator.prompts import render
-import user_simulator.simulator as simulator
 
 
 class TestSmokeBehaviorSamplerPrompt(unittest.TestCase):

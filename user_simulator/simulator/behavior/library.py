@@ -1,20 +1,14 @@
 """Behavior library: loads behaviors from JSONL and renders the controller catalog.
 
-Module-level globals are populated at import time, matching the legacy
-simulator.py behavior. A future refinement may make this lazy via a
-`BehaviorLibrary` class + `get_library()` accessor; for now, the eager
-behavior is preserved so phase 2 is a pure structural split.
+The catalog is read once, at import time.
 """
 
 from __future__ import annotations
 
-import json
-from pathlib import Path
-
+from user_simulator.data import ROOT, read_jsonl
 from user_simulator.prompts import load_yaml, render
 
-_ROOT = Path(__file__).resolve().parent.parent.parent.parent
-_BEHAVIORS_JSONL = _ROOT / "data" / "behavior_modes" / "behavior_modes.jsonl"
+_BEHAVIORS_JSONL = ROOT / "data" / "behavior_modes" / "behavior_modes.jsonl"
 
 _BEHAVIOR_SPEC = load_yaml("simulator_behavior_sample")
 _TMPL_CTRL_SYSTEM = _BEHAVIOR_SPEC.get("system_prompt", "")
@@ -43,22 +37,9 @@ def _load_behaviors() -> tuple[dict[str, dict], list[str], dict, dict]:
     `default_weight=1.0` uniform sample.
     """
     behaviors: dict[str, dict] = {}
-    if _BEHAVIORS_JSONL.exists():
-        for line in _BEHAVIORS_JSONL.read_text(encoding="utf-8").splitlines():
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                raw = json.loads(line)
-            except json.JSONDecodeError:
-                continue
-            if not isinstance(raw, dict) or not (raw.get("guidance_template") or "").strip():
-                continue
-            bid = (raw.get("behavior_id") or "").strip()
-            if not bid:
-                continue
-            raw["behavior_id"] = bid
-            behaviors[bid] = raw
+    for raw in read_jsonl(_BEHAVIORS_JSONL):
+        if (raw.get("guidance_template") or "").strip():
+            behaviors[raw["behavior_id"]] = raw
 
     def _key(bid: str):
         b = behaviors[bid]

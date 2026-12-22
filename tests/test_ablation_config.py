@@ -10,9 +10,7 @@ from user_simulator.ablation import AblationConfig
 class TestFactoryDefaults:
     """Each factory carries the same hyperparameter defaults."""
 
-    @pytest.fixture(
-        params=["full", "no_behavior", "no_state", "oracle_profile_only"]
-    )
+    @pytest.fixture(params=["full", "no_behavior", "no_state", "oracle_profile_only"])
     def config(self, request):
         return AblationConfig.from_name(request.param)
 
@@ -47,7 +45,6 @@ class TestFactorySemantics:
         assert c.assistant_strategy == "oracle"
         assert c.sft_include_profile is True
         assert c.name == "full"
-
 
     def test_no_behavior_disables_injection(self):
         c = AblationConfig.no_behavior()
@@ -108,8 +105,11 @@ async def test_profile_only_control_injects_behavior_without_state(monkeypatch):
     llm.queue("chat", "Second assistant answer.")
     session = await rollout_module.rollout_conversation(
         Persona(id="test_persona", summary="An engineer comparing designs."),
-        "Which design should I choose?", "test_prompt", llm,
-        max_turns=2, config=AblationConfig.oracle_profile_only(),
+        "Which design should I choose?",
+        "test_prompt",
+        llm,
+        max_turns=2,
+        config=AblationConfig.oracle_profile_only(),
     )
 
     assert "<behavior_id>analysis</behavior_id>" in prompts[1]

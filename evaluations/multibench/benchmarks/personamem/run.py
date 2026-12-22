@@ -2,16 +2,19 @@
 
 import argparse
 import os
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upstream-dir", required=True, type=Path)
-    parser.add_argument("--python", default=sys.executable,
-                        help="Python environment containing upstream dependencies")
+    parser.add_argument(
+        "--python",
+        default=sys.executable,
+        help="Python environment containing upstream dependencies",
+    )
     parser.add_argument("--api-base", default="http://localhost:8000/v1")
     parser.add_argument("--model", required=True)
     parser.add_argument("--benchmark-file", required=True, type=Path)
@@ -26,13 +29,20 @@ def main(argv=None):
     if not script.is_file():
         parser.error(f"Official PersonaMem-v2 inference.py not found: {script}")
     command = [
-        args.python, str(script),
-        "--model_name", args.model,
-        "--benchmark_file", str(args.benchmark_file.resolve()),
-        "--result_path", str(args.output_dir.resolve()),
-        "--eval_mode", args.eval_mode,
-        "--size", args.size,
-        "--parallel", str(args.workers),
+        args.python,
+        str(script),
+        "--model_name",
+        args.model,
+        "--benchmark_file",
+        str(args.benchmark_file.resolve()),
+        "--result_path",
+        str(args.output_dir.resolve()),
+        "--eval_mode",
+        args.eval_mode,
+        "--size",
+        args.size,
+        "--parallel",
+        str(args.workers),
     ]
     env = os.environ.copy()
     env["OPENAI_BASE_URL"] = args.api_base

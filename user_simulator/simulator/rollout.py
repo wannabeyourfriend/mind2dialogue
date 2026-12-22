@@ -92,9 +92,7 @@ async def rollout_conversation(
 
     current_state = ""
     if config.use_user_state:
-        current_state = _INITIAL_STATE.format(
-            intent=_guess_intent(initial_prompt)
-        )
+        current_state = _INITIAL_STATE.format(intent=_guess_intent(initial_prompt))
 
     profile_summary = _persona_profile_summary(persona)
     bm_str = _persona_behavior_metadata_text(persona)
@@ -170,8 +168,12 @@ async def rollout_conversation(
             )
         else:
             result = await generate_user_turn_vanilla(
-                persona, conversation, llm, history_window=config.history_window,
-                config=config, behavior=behavior
+                persona,
+                conversation,
+                llm,
+                history_window=config.history_window,
+                config=config,
+                behavior=behavior,
             )
 
         if result.get("_terminated"):

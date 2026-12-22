@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://wannabeyourfriend.github.io/mind2dialogue/assets/overview.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://wannabeyourfriend.github.io/mind2dialogue/">
-<meta name="citation_title" content="Mind2Dialogue: Training Human-Aware Language Models by Simulating User Mental States">
+<meta name="citation_title" content="Mind2Dialogue: Training Human-Aware Language Models through Shared-State User Simulation">
 <meta name="citation_author" content="Wang, Zixuan">
 <meta name="citation_author" content="Zhou, Yufan">
 <meta name="citation_author" content="Tang, Jinzhou">
@@ -406,7 +406,7 @@ sup.cite a:hover{color:var(--ink)}
       </ul>
       <span class="note">* Equal contribution &nbsp;·&nbsp; † Work done while visiting UC San Diego &nbsp;·&nbsp; ‡ Corresponding author</span></dd>
     <dt>Venue</dt>
-    <dd class="icon-line"><img class="row-icon" src="assets/venue_bialign.png" width="24" height="24" alt=""><span>NeurIPS 2026 Workshop on BiAlign: Dynamic Alignment in Human-AI Coupled Systems <span class="nowrap">(non-archival)</span></span></dd>
+    <dd><div>International Conference on Learning Representations (ICLR) 2027</div><div class="icon-line"><img class="row-icon" src="assets/venue_bialign.png" width="24" height="24" alt=""><span>NeurIPS 2026 Workshop on BiAlign: Dynamic Alignment in Human-AI Coupled Systems <span class="nowrap">(non-archival)</span></span></div></dd>
     <dt>Links</dt>
     <dd class="links">
       <a href="https://arxiv.org/abs/2609.15972"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#B31B1B" d="M3.8423 0a1.0037 1.0037 0 0 0-.922.6078c-.1536.3687-.0438.6275.2938 1.1113l6.9185 8.3597-1.0223 1.1058a1.0393 1.0393 0 0 0 .003 1.4229l1.2292 1.3135-5.4391 6.4444c-.2803.299-.4538.823-.2971 1.1986a1.0253 1.0253 0 0 0 .9585.635.9133.9133 0 0 0 .6891-.3405l5.783-6.126 7.4902 8.0051a.8527.8527 0 0 0 .6835.2597.9575.9575 0 0 0 .8777-.6138c.1577-.377-.017-.7502-.306-1.1407l-7.0518-8.3418 1.0632-1.13a.9626.9626 0 0 0 .0089-1.3165L4.6336.4639s-.3733-.4535-.768-.463zm0 .272h.0166c.2179.0052.4874.2715.5644.3639l.005.006.0052.0055 10.169 10.9905a.6915.6915 0 0 1-.0072.945l-1.0666 1.133-1.4982-1.7724-8.5994-10.39c-.3286-.472-.352-.6183-.2592-.841a.7307.7307 0 0 1 .6704-.4401Zm14.341 1.5701a.877.877 0 0 0-.6554.2418l-5.6962 6.1584 1.6944 1.8319 5.3089-6.5138c.3251-.4335.479-.6603.3247-1.0292a1.1205 1.1205 0 0 0-.9763-.689zm-7.6557 12.2823 1.3186 1.4135-5.7864 6.1295a.6494.6494 0 0 1-.4959.26.7516.7516 0 0 1-.706-.4669c-.1119-.2682.0359-.6864.2442-.9083l.0051-.0055.0047-.0055z"/></svg>arXiv:2609.15972</a>
@@ -732,12 +732,12 @@ sup.cite a:hover{color:var(--ink)}
 </figure>
 
 <h3 id="model-scale">The gains hold at 14B and on interaction benchmarks</h3>
-<p>We train Qwen2.5-7B-Instruct and Qwen2.5-14B-Instruct for one epoch with one recipe on the same 4,422 released examples and evaluate them in one harness, so these scores differ from Table 3. <strong>PrefEval generation improves by 30.0 points at 7B and 33.8 points at 14B</strong>, and both PersonaMem benchmarks improve at both sizes. Both sizes also improve on two public multi-turn benchmarks whose formats do not appear in training. ALOE<sup class="cite"><a href="#ref-17">17</a></sup> rates from 1 to 5 how well the response at turn 10 aligns with a simulated user's hidden preferences, which surface only through the conversation. MultiChallenge<sup class="cite"><a href="#ref-18">18</a></sup> tests instruction retention, memory of user information, versioned editing, and self-coherence, and we report the mean pass rate over these four axes. A second judge model agrees with the first on the direction of all four interaction gains.</p>
+<p>We train Qwen2.5-7B-Instruct and Qwen2.5-14B-Instruct for one epoch with one recipe on the same 4,422 training examples and evaluate them in one harness, so these scores differ from Table 3. <strong>PrefEval generation improves by 30.0 points at 7B and 33.8 points at 14B</strong>, and both PersonaMem benchmarks improve at both sizes. Both sizes also improve on two public multi-turn benchmarks whose formats do not appear in training. ALOE<sup class="cite"><a href="#ref-17">17</a></sup> rates from 1 to 5 how well the response at turn 10 aligns with a simulated user's hidden preferences, which surface only through the conversation. MultiChallenge<sup class="cite"><a href="#ref-18">18</a></sup> tests instruction retention, memory of user information, versioned editing, and self-coherence, and we report the mean pass rate over these four axes. A second judge model agrees with the first on the direction of all four interaction gains.</p>
 <figure class="post-figure wide chart-fig" id="fig-model-scale">
   <div class="chart-legend" data-legend="dumbbell"></div>
   <div class="dumbbell" data-dumbbell="accuracy" role="group" aria-label="Dumbbell chart of Qwen2.5 7B and 14B accuracy before and after training on M2D-Corpus, for PrefEval generation, PersonaMem-v1, PersonaMem-v2, MultiChallenge and BigToM Forward Belief."></div>
   <div class="dumbbell" data-dumbbell="aloe" role="group" aria-label="Dumbbell chart of ALOE scores for Qwen2.5 7B and 14B before and after training on M2D-Corpus."></div>
-  <figcaption><b>Figure 8.</b> Qwen2.5 at 7B and 14B before and after training on the same released examples. Accuracy (%) except ALOE (1 to 5); labels give the gain, computed before rounding. Every benchmark improves at both sizes.</figcaption>
+  <figcaption><b>Figure 8.</b> Qwen2.5 at 7B and 14B before and after training on the same 4,422 examples. Accuracy (%) except ALOE (1 to 5); labels give the gain, computed before rounding. Every benchmark improves at both sizes.</figcaption>
 </figure>
 </section>
 
@@ -855,13 +855,11 @@ sup.cite a:hover{color:var(--ink)}
 <h2 id="citation">Citation</h2>
 <div class="cite-block">
 <button type="button" class="copy-btn">copy</button>
-<pre id="bibtex">@misc{wang2026mind2dialoguetraininghumanawarelanguage,
-      title={Mind2Dialogue: Training Human-Aware Language Models by Simulating User Mental States},
+<pre id="bibtex">@inproceedings{wang2027mind2dialogue,
+      title={Mind2Dialogue: Training Human-Aware Language Models through Shared-State User Simulation},
       author={Zixuan Wang and Yufan Zhou and Jinzhou Tang and Xinle Yu and Chengjun Wu and Lyumanshan Ye and Zhaoxiang Feng and Letian Peng and Adyasha Patra and Fan Bai and Enze Ma and Zhengding Hu and Jianyang Gu and Zhao Wang and Yufei Ding and Jingbo Shang and Tianmin Shu and Zhiting Hu and Zhen Wang},
-      year={2026},
-      eprint={2609.15972},
-      archivePrefix={arXiv},
-      primaryClass={cs.CL},
+      booktitle={International Conference on Learning Representations (ICLR)},
+      year={2027},
       url={https://arxiv.org/abs/2609.15972},
 }</pre>
 </div>

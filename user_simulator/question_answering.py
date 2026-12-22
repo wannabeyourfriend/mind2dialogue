@@ -47,7 +47,7 @@ _PERSONAMEM_RECALL_SUFFIX = (
 
 def _det_seed(persona_id: str, scenario_id: str, style: str) -> int:
     """Deterministic per-(persona, scenario, style) seed for reproducible shuffle."""
-    h = hashlib.sha256(f"{persona_id}|{scenario_id}|{style}".encode("utf-8")).hexdigest()
+    h = hashlib.sha256(f"{persona_id}|{scenario_id}|{style}".encode()).hexdigest()
     return int(h[:16], 16)
 
 
@@ -130,7 +130,9 @@ async def _write_multiple_choice_reasoning(
     return text
 
 
-async def _build_personamem_multiple_choice(persona: Persona | None, session: dict, llm: LLM) -> QuestionAnsweringItem | None:
+async def _build_personamem_multiple_choice(
+    persona: Persona | None, session: dict, llm: LLM
+) -> QuestionAnsweringItem | None:
     persona_id = session.get("persona_id", "")
     scenario_id = session.get("prompt_id", "")
     prompt = render(
@@ -150,8 +152,10 @@ async def _build_personamem_multiple_choice(persona: Persona | None, session: di
             max_tokens=1500,
             call_type="question_answering_personamem",
         )
-    except Exception as e:
-        logger.warning("personamem_mcq generation failed for %s/%s: %s", persona_id, scenario_id, e)
+    except json.JSONDecodeError as e:
+        logger.warning(
+            "personamem_mcq returned invalid JSON for %s/%s: %s", persona_id, scenario_id, e
+        )
         return None
 
     required = ("user_query", "correct", "stereotypical", "random", "generic")
@@ -174,7 +178,9 @@ async def _build_personamem_multiple_choice(persona: Persona | None, session: di
     if not user_query or not correct or any(not d for d in distractors):
         return None
 
-    rng = random.Random(_det_seed(persona_id, scenario_id, QuestionAnsweringStyle.PERSONAMEM_MULTIPLE_CHOICE.value))
+    rng = random.Random(
+        _det_seed(persona_id, scenario_id, QuestionAnsweringStyle.PERSONAMEM_MULTIPLE_CHOICE.value)
+    )
     options = [correct] + distractors
     rng.shuffle(options)
     correct_letter = chr(ord("A") + options.index(correct))
@@ -205,7 +211,9 @@ async def _build_personamem_multiple_choice(persona: Persona | None, session: di
     )
 
 
-async def _build_prefeval_gen(persona: Persona | None, session: dict, llm: LLM) -> QuestionAnsweringItem | None:
+async def _build_prefeval_gen(
+    persona: Persona | None, session: dict, llm: LLM
+) -> QuestionAnsweringItem | None:
     persona_id = session.get("persona_id", "")
     scenario_id = session.get("prompt_id", "")
     prompt = render(
@@ -225,8 +233,10 @@ async def _build_prefeval_gen(persona: Persona | None, session: dict, llm: LLM) 
             max_tokens=1500,
             call_type="question_answering_prefeval",
         )
-    except Exception as e:
-        logger.warning("prefeval_gen generation failed for %s/%s: %s", persona_id, scenario_id, e)
+    except json.JSONDecodeError as e:
+        logger.warning(
+            "prefeval_gen returned invalid JSON for %s/%s: %s", persona_id, scenario_id, e
+        )
         return None
 
     required = ("preference", "question", "assistant_response")
@@ -268,7 +278,9 @@ def _prefeval_acknowledges(preference: str, response: str, ack_quote: str) -> bo
     return hits >= 2
 
 
-async def _build_lamp_cls(persona: Persona | None, session: dict, llm: LLM) -> QuestionAnsweringItem | None:
+async def _build_lamp_cls(
+    persona: Persona | None, session: dict, llm: LLM
+) -> QuestionAnsweringItem | None:
     persona_id = session.get("persona_id", "")
     scenario_id = session.get("prompt_id", "")
     prompt = render(
@@ -287,8 +299,8 @@ async def _build_lamp_cls(persona: Persona | None, session: dict, llm: LLM) -> Q
             max_tokens=1200,
             call_type="question_answering_lamp",
         )
-    except Exception as e:
-        logger.warning("lamp_cls generation failed for %s/%s: %s", persona_id, scenario_id, e)
+    except json.JSONDecodeError as e:
+        logger.warning("lamp_cls returned invalid JSON for %s/%s: %s", persona_id, scenario_id, e)
         return None
 
     required = ("task_family", "profile_items", "query", "target")
@@ -363,7 +375,9 @@ def _personamem_options_block(options: list[str]) -> str:
     )
 
 
-def question_answering_item_to_training_line(item: QuestionAnsweringItem, source_session: dict) -> dict:
+def question_answering_item_to_training_line(
+    item: QuestionAnsweringItem, source_session: dict
+) -> dict:
     """Render a QuestionAnsweringItem to one SFT JSONL line.
 
     Output schema is identical to `user_simulator.supervised_finetuning.build_training_instance`:

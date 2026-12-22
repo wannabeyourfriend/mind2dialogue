@@ -5,14 +5,13 @@ Usage:
     python figures/extract_paper_figures.py /path/to/paper-repo/images
 """
 
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 from PIL import Image
-
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "docs" / "assets"

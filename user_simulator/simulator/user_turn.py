@@ -24,15 +24,6 @@ _TMPL_USER_S3 = load_prompt("user_stateful")
 _TMPL_USER_VANILLA = load_prompt("user_vanilla")
 
 
-_FORMAT_REMINDER = (
-    "This is turn {turn_number_plus_1} of {max_turns} in an ONGOING session (not a new session). "
-    "You MUST output exactly: <user_state>...</user_state> then <message>...</message>. "
-    "Do NOT answer the question — you ARE the user. "
-    "Your <user_state> MUST update Cross turn memory with what happened so far. "
-    "Your new message MUST differ from previous messages and advance the conversation."
-)
-
-
 async def generate_user_turn(
     persona: Persona,
     conversation: list[dict],

@@ -45,9 +45,12 @@ async def judge_persona_consistency(
             max_tokens=300,
             call_type="qc_consistency",
         )
-    except Exception as e:
+    except json.JSONDecodeError as e:
         logger.warning(
-            "D5 judge call failed for %s/%s: %s", conv.get("persona_id"), conv.get("prompt_id"), e
+            "D5 judge returned invalid JSON for %s/%s: %s",
+            conv.get("persona_id"),
+            conv.get("prompt_id"),
+            e,
         )
         return (None, None)
 
@@ -75,9 +78,12 @@ async def judge_profile_conflict(
             max_tokens=300,
             call_type="qc_conflict",
         )
-    except Exception as e:
+    except json.JSONDecodeError as e:
         logger.warning(
-            "D6 judge call failed for %s/%s: %s", conv.get("persona_id"), conv.get("prompt_id"), e
+            "D6 judge returned invalid JSON for %s/%s: %s",
+            conv.get("persona_id"),
+            conv.get("prompt_id"),
+            e,
         )
         return (None, None)
 

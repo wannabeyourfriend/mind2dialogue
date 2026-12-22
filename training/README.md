@@ -1,18 +1,41 @@
 # Training M2D-Chat
 
-`train.py` trains an assistant with 4-bit LoRA and loss on assistant responses. Inputs are chat records with a `messages` field, stored as JSONL, JSON, or Parquet. Persona and visible dialogue belong in student inputs; the simulator's latent-state document does not.
+Both trainers fine-tune a chat model with LoRA and compute the loss on assistant responses only. Inputs are chat records with a `messages` field, stored as JSONL, JSON, or Parquet. The persona and visible dialogue belong in the input; the simulator's state never does.
 
-The supplied Qwen2.5-7B-Instruct configuration preserves the historical `mix_v6` recipe: rank/alpha 64, learning rate 2e-4, two epochs, batch size 1 with eight accumulation steps, length 16,384, AdamW 8-bit, and cosine scheduling. The exact **8,244-example paper mixture is not bundled**. Supply the original file to reproduce that run; substituting the complete Hugging Face release or a similarly sized sample does not reproduce it. The reported mixture contains 3,312 dialogue and 4,932 QA examples (2,052 persona-memory MCQ, 1,442 open-ended preference QA, and 1,438 preference-classification QA).
+| Trainer | Libraries | Used for |
+|---|---|---|
+| `train.py` | Unsloth, TRL | Main results: 4-bit LoRA, two epochs |
+| `train_peft.py` | transformers, PEFT | State-access and 7B/14B studies: 16-bit base weights |
 
-From this directory, install dependencies on a supported CUDA machine, set `data` in the config to your file, then run:
+## Run
+
+From this directory, on a CUDA machine:
 
 ```bash
 uv sync
 uv run python train.py --config configs/qwen25_7b_instruct_mix_v6_r64_lr2e-4.yaml
+uv run python train_peft.py --config configs/qwen3_8b_state_access.yaml
 ```
 
-The config uses the public model ID `Qwen/Qwen2.5-7B-Instruct`; replace it with a local checkpoint path if needed. Outputs go to `outputs/<run_name>/`, including the resolved config, data SHA-256, example count, and assistant-turn distribution in `run_meta.json`. Logging to an external service is disabled by default.
+Set `data` in the configuration to your training file first. `model` accepts a Hugging Face model ID or a local path. Outputs go to `outputs/<run_name>/`: the adapter in `final/`, and `run_meta.json` with the configuration, data SHA-256, example count, and assistant-turn distribution. Nothing is logged to an external service by default.
 
-The paper also evaluates Llama and OLMo. Their exact run configurations and the data-fraction manifests are not supplied here. This folder does not claim a complete reproduction of every reported run.
+## Configurations
 
-This trainer is adapted from [p13n-training at 36a1a14](https://github.com/wannabeyourfriend/p13n-training/tree/36a1a14ce4c42708c13c73e2612b1fdce70431d3). The release removes unrelated experiment presets, full-sequence/full-parameter tuning, adapter continuation, and GGUF export; adds Parquet input support; and replaces a machine-specific model path. Mind2Dialogue-owned training code uses the repository's [MIT license](../LICENSE).
+All configurations share rank and alpha 64, learning rate 2e-4, batch size 1 with 8 accumulation steps, a cosine schedule, and seed 42.
+
+| Configuration | Base model | Epochs | Max length | Training data in the paper |
+|---|---|---:|---:|---|
+| `qwen25_7b_instruct_mix_v6_r64_lr2e-4` | Qwen2.5-7B-Instruct | 2 | 16,384 | 8,244-example mixture |
+| `qwen3_8b_state_access` | Qwen3-8B | 2 | 8,192 | 679 conversations per setting |
+| `qwen25_7b_scale` | Qwen2.5-7B-Instruct | 1 | 4,096 | 4,422 examples |
+| `qwen25_14b_scale` | Qwen2.5-14B-Instruct | 1 | 4,096 | The same 4,422 examples |
+
+For the state-access study, build the data with `mind2dialogue build-state-access-data`, then train once per file (`train_own_state.jsonl`, `train_none_state.jsonl`, `train_other_state.jsonl`), changing `data` and `run_name`. The paper repeats each setting with three seeds.
+
+## What is not included
+
+- **The exact training files.** The 8,244-example mixture contains 3,312 dialogue and 4,932 QA examples (2,052 persona-memory multiple choice, 1,442 open-ended preference, and 1,438 preference classification). The Hugging Face release contains dialogues only, so training on it does not reproduce the paper's runs.
+- **The Llama and OLMo configurations** and the data-fraction manifests.
+- **Model weights.**
+
+`train.py` is adapted from [p13n-training at 36a1a14](https://github.com/wannabeyourfriend/p13n-training/tree/36a1a14ce4c42708c13c73e2612b1fdce70431d3). The training code uses the repository's [MIT license](../LICENSE).

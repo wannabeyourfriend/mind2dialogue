@@ -1,6 +1,6 @@
 # M2D-Sim behavior catalog
 
-`behavior_modes.jsonl` contains 16 behavior records used by the simulator: 14 TUNA-derived behaviors and two fallbacks (`default_behavior` and `compound_request`). The [paper](https://arxiv.org/abs/2609.15972v1) groups the 14 displayed behaviors into six TUNA families. The catalog is loaded by `user_simulator.simulator.behavior.library` to guide the next user turn.
+`behavior_modes.jsonl` contains 16 behavior records used by the simulator: 14 TUNA-derived behaviors and two fallbacks (`default_behavior` and `compound_request`). The [paper](https://arxiv.org/abs/2609.15972) groups the 14 displayed behaviors into six TUNA families. The catalog is loaded by `user_simulator.simulator.behavior.library` to guide the next user turn.
 
 TUNA is the Taxonomy of User Needs and Actions by Renée Shelby, Fernando Diaz, and Vinodkumar Prabhakaran (2025), cited in the paper. These behavior controls are separate from the user's evolving mental-state document.
 

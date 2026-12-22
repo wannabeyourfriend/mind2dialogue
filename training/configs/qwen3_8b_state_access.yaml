@@ -1,0 +1,32 @@
+run_name: qwen3_8b_state_access
+model: Qwen/Qwen3-8B
+data: ../output/state_access/train_own_state.jsonl
+output_dir: outputs
+
+max_seq_length: 8192
+load_in_4bit: false
+
+instruction_part: "<|im_start|>user\n"
+response_part: "<|im_start|>assistant\n"
+chat_template_kwargs:
+  enable_thinking: false
+
+lora:
+  r: 64
+  alpha: 64
+  dropout: 0.0
+
+batch_size: 1
+grad_accum: 8
+epochs: 2
+lr: 2.0e-4
+warmup_ratio: 0.03
+scheduler: cosine
+optim: adamw_torch
+weight_decay: 0.0
+logging_steps: 5
+save_steps: 200
+save_total_limit: 2
+seed: 42
+
+report_to: none
