@@ -43,7 +43,6 @@ class AblationConfig:
         """Full stateful simulator and behavior controller with the Oracle."""
         return cls(name="full")
 
-
     @classmethod
     def no_behavior(cls) -> "AblationConfig":
         """Stateful user without the behavior controller, paired with the Oracle."""
@@ -54,11 +53,14 @@ class AblationConfig:
         """Vanilla user without state or behavior control; assistant receives profile."""
         return cls(use_user_state=False, use_behavior_injection=False, name="no_state")
 
-
     @classmethod
     def oracle_profile_only(cls) -> "AblationConfig":
         """Behavior-controlled user without state tracking; profile-only Oracle."""
-        return cls(use_user_state=False, assistant_strategy="oracle_profile_only", name="oracle_profile_only")
+        return cls(
+            use_user_state=False,
+            assistant_strategy="oracle_profile_only",
+            name="oracle_profile_only",
+        )
 
     @classmethod
     def from_name(cls, name: str) -> "AblationConfig":

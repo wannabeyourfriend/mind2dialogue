@@ -13,8 +13,14 @@ spec.loader.exec_module(trainer)
 
 
 def test_training_formats_preserve_messages(tmp_path):
-    rows = [{"messages": [{"role": "user", "content": "A synthetic request"},
-                          {"role": "assistant", "content": "A synthetic answer"}]}]
+    rows = [
+        {
+            "messages": [
+                {"role": "user", "content": "A synthetic request"},
+                {"role": "assistant", "content": "A synthetic answer"},
+            ]
+        }
+    ]
     jsonl = tmp_path / "train.jsonl"
     jsonl.write_text(json.dumps(rows[0]) + "\n")
     parquet = tmp_path / "train.parquet"

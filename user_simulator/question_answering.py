@@ -130,7 +130,9 @@ async def _write_multiple_choice_reasoning(
     return text
 
 
-async def _build_personamem_multiple_choice(persona: Persona | None, session: dict, llm: LLM) -> QuestionAnsweringItem | None:
+async def _build_personamem_multiple_choice(
+    persona: Persona | None, session: dict, llm: LLM
+) -> QuestionAnsweringItem | None:
     persona_id = session.get("persona_id", "")
     scenario_id = session.get("prompt_id", "")
     prompt = render(
@@ -174,7 +176,9 @@ async def _build_personamem_multiple_choice(persona: Persona | None, session: di
     if not user_query or not correct or any(not d for d in distractors):
         return None
 
-    rng = random.Random(_det_seed(persona_id, scenario_id, QuestionAnsweringStyle.PERSONAMEM_MULTIPLE_CHOICE.value))
+    rng = random.Random(
+        _det_seed(persona_id, scenario_id, QuestionAnsweringStyle.PERSONAMEM_MULTIPLE_CHOICE.value)
+    )
     options = [correct] + distractors
     rng.shuffle(options)
     correct_letter = chr(ord("A") + options.index(correct))
@@ -205,7 +209,9 @@ async def _build_personamem_multiple_choice(persona: Persona | None, session: di
     )
 
 
-async def _build_prefeval_gen(persona: Persona | None, session: dict, llm: LLM) -> QuestionAnsweringItem | None:
+async def _build_prefeval_gen(
+    persona: Persona | None, session: dict, llm: LLM
+) -> QuestionAnsweringItem | None:
     persona_id = session.get("persona_id", "")
     scenario_id = session.get("prompt_id", "")
     prompt = render(
@@ -268,7 +274,9 @@ def _prefeval_acknowledges(preference: str, response: str, ack_quote: str) -> bo
     return hits >= 2
 
 
-async def _build_lamp_cls(persona: Persona | None, session: dict, llm: LLM) -> QuestionAnsweringItem | None:
+async def _build_lamp_cls(
+    persona: Persona | None, session: dict, llm: LLM
+) -> QuestionAnsweringItem | None:
     persona_id = session.get("persona_id", "")
     scenario_id = session.get("prompt_id", "")
     prompt = render(
@@ -363,7 +371,9 @@ def _personamem_options_block(options: list[str]) -> str:
     )
 
 
-def question_answering_item_to_training_line(item: QuestionAnsweringItem, source_session: dict) -> dict:
+def question_answering_item_to_training_line(
+    item: QuestionAnsweringItem, source_session: dict
+) -> dict:
     """Render a QuestionAnsweringItem to one SFT JSONL line.
 
     Output schema is identical to `user_simulator.supervised_finetuning.build_training_instance`:

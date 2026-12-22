@@ -2,8 +2,10 @@
 
 Both panels describe the 6,330-conversation deep-scenario analysis subset.
 """
+
 import json, math, pathlib
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -12,11 +14,15 @@ DATA = json.load(open(HERE / "corpus_composition_data.json"))
 TEXT = "#2b2b2b"
 LEAD = "#9a9a9a"
 
+
 def donut(ax, counts, colors, explode, labels, title, pct_floor=3.0):
     total = sum(counts)
     wedges, _ = ax.pie(
-        counts, colors=colors, explode=explode,
-        startangle=90, counterclock=False,
+        counts,
+        colors=colors,
+        explode=explode,
+        startangle=90,
+        counterclock=False,
         wedgeprops=dict(width=0.42, edgecolor="white", linewidth=2),
     )
     ax.set_title(title, fontsize=18, fontweight="bold", color=TEXT, pad=14)
@@ -26,9 +32,17 @@ def donut(ax, counts, colors, explode, labels, title, pct_floor=3.0):
         if pct < pct_floor:
             continue
         a = math.radians((w.theta1 + w.theta2) / 2)
-        ax.text(w.center[0] + 0.79 * math.cos(a), w.center[1] + 0.79 * math.sin(a),
-                f"{pct:.0f}%", ha="center", va="center",
-                fontsize=14.5, fontweight="bold", color="white", zorder=6)
+        ax.text(
+            w.center[0] + 0.79 * math.cos(a),
+            w.center[1] + 0.79 * math.sin(a),
+            f"{pct:.0f}%",
+            ha="center",
+            va="center",
+            fontsize=14.5,
+            fontweight="bold",
+            color="white",
+            zorder=6,
+        )
 
     named = []
     for w, c, l in zip(wedges, counts, labels):
@@ -42,7 +56,7 @@ def donut(ax, counts, colors, explode, labels, title, pct_floor=3.0):
     for side, group in (("right", right), ("left", left)):
         if not group:
             continue
-        group = sorted(group, key=lambda t: -t[3])          # top wedge -> top label
+        group = sorted(group, key=lambda t: -t[3])  # top wedge -> top label
         n = len(group)
         step = 0.285
         span = step * (n - 1)
@@ -52,16 +66,33 @@ def donut(ax, counts, colors, explode, labels, title, pct_floor=3.0):
         xt = sgn * 1.42
         for (l, c, x0, y0), y in zip(group, ys):
             xb = x0 + sgn * 0.30
-            ax.plot([xt, xb, x0], [y, y, y0], color=LEAD, lw=0.8, zorder=4,
-                    solid_capstyle="round", clip_on=False)
+            ax.plot(
+                [xt, xb, x0],
+                [y, y, y0],
+                color=LEAD,
+                lw=0.8,
+                zorder=4,
+                solid_capstyle="round",
+                clip_on=False,
+            )
             ax.plot([x0], [y0], "o", ms=3.4, color=LEAD, zorder=5, clip_on=False)
-            ax.text(xt + sgn * 0.06, y, f"{l}   {100.0 * c / total:.1f}%",
-                    ha="left" if side == "right" else "right", va="center",
-                    fontsize=13.8, fontweight="bold", color=TEXT, clip_on=False)
+            ax.text(
+                xt + sgn * 0.06,
+                y,
+                f"{l}   {100.0 * c / total:.1f}%",
+                ha="left" if side == "right" else "right",
+                va="center",
+                fontsize=13.8,
+                fontweight="bold",
+                color=TEXT,
+                clip_on=False,
+            )
     ax.set_aspect("equal")
     ax.axis("off")
 
+
 PAD = 0.06
+
 
 def build(key, title):
     d = DATA[key]
@@ -71,13 +102,20 @@ def build(key, title):
     bb = fig.get_tightbbox(fig.canvas.get_renderer()).padded(PAD)
     return fig, bb
 
+
 if __name__ == "__main__":
     from matplotlib.transforms import Bbox
+
     # panel widths in the LaTeX figure; pad the shorter panel so both render
     # to the same height at those widths
     PANEL = {"scenario": 0.55, "specialization": 0.44}
-    figs = {k: build(k, t) for k, t in
-            [("scenario", "Scenario Categories"), ("specialization", "Specialization Clusters")]}
+    figs = {
+        k: build(k, t)
+        for k, t in [
+            ("scenario", "Scenario Categories"),
+            ("specialization", "Specialization Clusters"),
+        ]
+    }
     tall = max(PANEL[k] * bb.height / bb.width for k, (_, bb) in figs.items())
     for k, (fig, bb) in figs.items():
         want = tall * bb.width / PANEL[k]
@@ -86,5 +124,7 @@ if __name__ == "__main__":
         out = HERE / f"donuts_{k}.pdf"
         fig.savefig(out, bbox_inches=box)
         plt.close(fig)
-        print(f"wrote {out}  {box.width:.3f}x{box.height:.3f} in  "
-              f"latex height = {PANEL[k] * box.height / box.width:.4f} linewidth")
+        print(
+            f"wrote {out}  {box.width:.3f}x{box.height:.3f} in  "
+            f"latex height = {PANEL[k] * box.height / box.width:.4f} linewidth"
+        )

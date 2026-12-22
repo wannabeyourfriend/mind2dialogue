@@ -39,7 +39,6 @@ class TestRolloutShape:
         assert "Test persona summary." in sysmsg
         assert "<behavior_metadata>" in sysmsg
 
-
     def test_rollout_metadata_key_order(self):
         config = AblationConfig.full()
         out = build_training_instance(_basic_session(), config)

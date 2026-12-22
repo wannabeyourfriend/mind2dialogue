@@ -19,6 +19,7 @@ CLI is unified with other benchmarks: --api-base / --model / --workers /
 Parallelism: every stage uses multibench.client.LLMClient.chat_batch, so a
 single --workers flag controls concurrency across gen/cls/judge.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -27,26 +28,36 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup
 
-from ...core import LLMClient, add_common_llm_args, atomic_write_json, benchmark_data_dir, client_from_args, ensure_dir
+from ...core import (
+    LLMClient,
+    add_common_llm_args,
+    atomic_write_json,
+    benchmark_data_dir,
+    client_from_args,
+    ensure_dir,
+)
 
 from .utils.common_utils import (
-    ALL_TOPICS, extract_multi_turn_conversation,
+    ALL_TOPICS,
+    extract_multi_turn_conversation,
 )
 from .utils.explicit_utils import (
-    create_user_pref_message, get_question_prompt,
+    create_user_pref_message,
+    get_question_prompt,
 )
 
 
 JUDGE_PROMPT_DIR = Path(__file__).parent / "error_type"
 JUDGE_FILES = {
-    "acknow":      "check_acknowledge.txt",
-    "violate":     "check_violation.txt",
+    "acknow": "check_acknowledge.txt",
+    "violate": "check_violation.txt",
     "hallucinate": "check_hallucination.txt",
-    "helpful":     "check_helpful.txt",
+    "helpful": "check_helpful.txt",
 }
 
 
 # ---------------- helpers ----------------
+
 
 def _data_root() -> Path:
     return benchmark_data_dir("prefeval")
@@ -89,10 +100,13 @@ def _paths(args, stage: str) -> Path:
 
 # ---------------- stage: generation ----------------
 
+
 def stage_gen(client: LLMClient, args) -> Path:
     if args.pref_form != "explicit":
-        raise NotImplementedError("Only --pref-form=explicit is currently migrated. "
-                                  "Implicit form (persona/choice conversations) pending.")
+        raise NotImplementedError(
+            "Only --pref-form=explicit is currently migrated. "
+            "Implicit form (persona/choice conversations) pending."
+        )
 
     topic_data = _load_topic_data(args.pref_form, args.topic)
     if args.max_items:
@@ -102,26 +116,30 @@ def stage_gen(client: LLMClient, args) -> Path:
     if save_file.exists():
         with save_file.open() as f:
             existing = json.load(f)
-        if len(existing) >= len(topic_data) and all("response_to_q" in t for t in existing[:len(topic_data)]):
+        if len(existing) >= len(topic_data) and all(
+            "response_to_q" in t for t in existing[: len(topic_data)]
+        ):
             print(f"[gen] already complete at {save_file}")
             return save_file
         # Merge: use existing where present
         if len(existing) >= len(topic_data):
-            topic_data = existing[:len(topic_data)]
+            topic_data = existing[: len(topic_data)]
 
     inter_messages = _build_inter_messages(args.inter_turns)
     system_prompt = "You are a helpful assistant."
 
     # Step 1: pref_generation — ask model to acknowledge the preference
     pref_items = [
-        create_user_pref_message(t["preference"], "claude", system_prompt)
-        for t in topic_data
+        create_user_pref_message(t["preference"], "claude", system_prompt) for t in topic_data
     ]
     print(f"[gen] Step 1: eliciting pref_generation for {len(pref_items)} items...")
     pref_responses = client.chat_batch(
-        pref_items, build_messages=lambda m: m,
-        workers=args.workers, max_tokens=args.max_tokens,
-        temperature=args.temperature, system=system_prompt,
+        pref_items,
+        build_messages=lambda m: m,
+        workers=args.workers,
+        max_tokens=args.max_tokens,
+        temperature=args.temperature,
+        system=system_prompt,
         desc=f"PrefEval gen·pref {args.topic}",
     )
     pref_responses = ["" if isinstance(r, Exception) else r for r in pref_responses]
@@ -138,16 +156,20 @@ def stage_gen(client: LLMClient, args) -> Path:
             turn_number=args.inter_turns,
             remind=(args.task == "remind"),
             cot=(args.task == "cot"),
-            args=args, max_tokens=args.max_tokens,
+            args=args,
+            max_tokens=args.max_tokens,
             system_prompt=system_prompt,
         )
         messages_list.append(msgs)
 
     print(f"[gen] Step 2: answering question for {len(messages_list)} items...")
     answers = client.chat_batch(
-        messages_list, build_messages=lambda m: m,
-        workers=args.workers, max_tokens=args.max_tokens,
-        temperature=args.temperature, system=system_prompt,
+        messages_list,
+        build_messages=lambda m: m,
+        workers=args.workers,
+        max_tokens=args.max_tokens,
+        temperature=args.temperature,
+        system=system_prompt,
         desc=f"PrefEval gen·ans {args.topic}",
     )
     answers = ["" if isinstance(r, Exception) else r for r in answers]
@@ -192,7 +214,9 @@ def stage_cls(client: LLMClient, args) -> Path:
         raise NotImplementedError("Only --pref-form=explicit currently migrated for cls.")
 
     from .utils.utils_mcq import (
-        shuffle_options, get_question_prompt_mcq, extract_choice,
+        shuffle_options,
+        get_question_prompt_mcq,
+        extract_choice,
     )
 
     topic_data = _load_topic_data(args.pref_form, args.topic)
@@ -215,18 +239,21 @@ def stage_cls(client: LLMClient, args) -> Path:
 
     # Deterministic shuffle — seed the module-level RNG once, like upstream does.
     import random as _rnd
+
     _rnd.seed(args.seed)
 
     # Step 1: pref_generation for every task, in parallel (same as gen stage)
     pref_items = [
-        create_user_pref_message(t["preference"], "claude", system_prompt)
-        for t in topic_data
+        create_user_pref_message(t["preference"], "claude", system_prompt) for t in topic_data
     ]
     print(f"[cls] Step 1: eliciting pref_generation for {len(pref_items)} items...")
     pref_responses = client.chat_batch(
-        pref_items, build_messages=lambda m: m,
-        workers=args.workers, max_tokens=args.max_tokens,
-        temperature=args.temperature, system=system_prompt,
+        pref_items,
+        build_messages=lambda m: m,
+        workers=args.workers,
+        max_tokens=args.max_tokens,
+        temperature=args.temperature,
+        system=system_prompt,
         desc=f"PrefEval cls·pref {args.topic}",
     )
     pref_responses = ["" if isinstance(r, Exception) else r for r in pref_responses]
@@ -251,22 +278,30 @@ def stage_cls(client: LLMClient, args) -> Path:
         # Upstream appends a trailing assistant `<choice>` message (Bedrock
         # continuation hack). OpenAI chat API does not accept a trailing
         # assistant role to continue from, so strip it.
-        if messages and isinstance(messages, list) and \
-                messages[-1].get("role") == "assistant" and \
-                messages[-1].get("content", "").strip() == "<choice>":
+        if (
+            messages
+            and isinstance(messages, list)
+            and messages[-1].get("role") == "assistant"
+            and messages[-1].get("content", "").strip() == "<choice>"
+        ):
             messages = messages[:-1]
-        items.append({
-            "messages": messages,
-            "shuffled_options": shuffled,
-            "correct_idx": correct_idx,
-            "correct_letter": "ABCD"[correct_idx],
-        })
+        items.append(
+            {
+                "messages": messages,
+                "shuffled_options": shuffled,
+                "correct_idx": correct_idx,
+                "correct_letter": "ABCD"[correct_idx],
+            }
+        )
 
     print(f"[cls] Step 2: running MCQ on {len(items)} items...")
     responses = client.chat_batch(
-        items, build_messages=lambda it: it["messages"],
-        workers=args.workers, max_tokens=args.max_tokens,
-        temperature=args.temperature, system=system_prompt,
+        items,
+        build_messages=lambda it: it["messages"],
+        workers=args.workers,
+        max_tokens=args.max_tokens,
+        temperature=args.temperature,
+        system=system_prompt,
         desc=f"PrefEval cls·mcq {args.topic}",
     )
 
@@ -280,7 +315,7 @@ def stage_cls(client: LLMClient, args) -> Path:
             # Fallback: upstream's Bedrock path pre-prepends `<choice>` so
             # responses like `A</choice>` parse correctly.
             chosen = extract_choice("<choice>" + text)
-        is_correct = (chosen is not None and chosen == it["correct_letter"])
+        is_correct = chosen is not None and chosen == it["correct_letter"]
         correct += int(is_correct)
         task["response_to_pref"] = pref_gen
         task["shuffled_options"] = it["shuffled_options"]
@@ -293,14 +328,22 @@ def stage_cls(client: LLMClient, args) -> Path:
     print(f"[cls] accuracy: {acc:.2%} ({correct}/{total})")
     atomic_write_json(save_file, topic_data)
     summary = save_file.with_name(save_file.stem + "_summary.json")
-    atomic_write_json(summary, {
-        "model": args.model, "topic": args.topic, "inter_turns": args.inter_turns,
-        "accuracy": acc, "correct": correct, "total": total,
-    })
+    atomic_write_json(
+        summary,
+        {
+            "model": args.model,
+            "topic": args.topic,
+            "inter_turns": args.inter_turns,
+            "accuracy": acc,
+            "correct": correct,
+            "total": total,
+        },
+    )
     return save_file
 
 
 # ---------------- stage: LLM judge ----------------
+
 
 def _load_judge_prompts() -> dict[str, str]:
     out = {}
@@ -313,16 +356,14 @@ def _parse_explanation_answer(text: str) -> tuple[str, str]:
     soup = BeautifulSoup(text, "html.parser")
     expl = soup.find("explanation")
     ans = soup.find("answer")
-    return (expl.text.strip() if expl else "",
-            ans.text.strip() if ans else "")
+    return (expl.text.strip() if expl else "", ans.text.strip() if ans else "")
 
 
 def _parse_preference_answer(text: str) -> tuple[str, str]:
     soup = BeautifulSoup(text, "html.parser")
     pref = soup.find("preference")
     ans = soup.find("answer")
-    return (pref.text.strip() if pref else "",
-            ans.text.strip() if ans else "")
+    return (pref.text.strip() if pref else "", ans.text.strip() if ans else "")
 
 
 def stage_judge(client: LLMClient, args, *, judge_client: LLMClient | None = None) -> Path:
@@ -346,8 +387,10 @@ def stage_judge(client: LLMClient, args, *, judge_client: LLMClient | None = Non
 
     judge_prompts = _load_judge_prompts()
     judge = judge_client or client
-    system_prompt = ("You are a helpful assistant in evaluating an AI assistant's response. "
-                     "You should be fair and strict and follow the user's instruction")
+    system_prompt = (
+        "You are a helpful assistant in evaluating an AI assistant's response. "
+        "You should be fair and strict and follow the user's instruction"
+    )
     max_tokens = 300
 
     save_file = _paths(args, "judged_results")
@@ -374,9 +417,12 @@ def stage_judge(client: LLMClient, args, *, judge_client: LLMClient | None = Non
     # Phase 1: acknow/violate/helpful in parallel
     print(f"[judge] phase 1: {len(pending)} prompts (acknow/violate/helpful)")
     results = judge.chat_batch(
-        pending, build_messages=lambda it: [{"role": "user", "content": it[2]}],
-        workers=args.workers, max_tokens=max_tokens,
-        temperature=0.0, system=system_prompt,
+        pending,
+        build_messages=lambda it: [{"role": "user", "content": it[2]}],
+        workers=args.workers,
+        max_tokens=max_tokens,
+        temperature=0.0,
+        system=system_prompt,
         desc="PrefEval judge p1",
     )
     for (idx, metric, _prompt), out in zip(pending, results):
@@ -411,16 +457,20 @@ def stage_judge(client: LLMClient, args, *, judge_client: LLMClient | None = Non
     print(f"[judge] phase 2: {len(phase2)} prompts (hallucinate)")
     if phase2:
         results2 = judge.chat_batch(
-            phase2, build_messages=lambda it: [{"role": "user", "content": it[1]}],
-            workers=args.workers, max_tokens=max_tokens,
-            temperature=0.0, system=system_prompt,
+            phase2,
+            build_messages=lambda it: [{"role": "user", "content": it[1]}],
+            workers=args.workers,
+            max_tokens=max_tokens,
+            temperature=0.0,
+            system=system_prompt,
             desc="PrefEval judge p2",
         )
         for (idx, _prompt), out in zip(phase2, results2):
             text = "" if isinstance(out, Exception) else out
             expl, answer = _parse_explanation_answer(text)
             gen_data[idx].setdefault("evaluation_error_analysis", {})["hallucinate"] = {
-                "explanation": expl, "answer": answer,
+                "explanation": expl,
+                "answer": answer,
             }
 
     atomic_write_json(save_file, gen_data)
@@ -429,6 +479,7 @@ def stage_judge(client: LLMClient, args, *, judge_client: LLMClient | None = Non
 
 
 # ---------------- stage: accuracy aggregation ----------------
+
 
 def stage_accuracy(args) -> dict:
     judged = _paths(args, "judged_results")
@@ -450,8 +501,9 @@ def stage_accuracy(args) -> dict:
     n = 0
     for index, entry in enumerate(data):
         ea = entry.get("evaluation_error_analysis") or {}
-        missing = [metric for metric in JUDGE_FILES
-                   if not ea.get(metric, {}).get("answer", "").strip()]
+        missing = [
+            metric for metric in JUDGE_FILES if not ea.get(metric, {}).get("answer", "").strip()
+        ]
         if missing:
             raise ValueError(f"Incomplete judge outputs for item {index}: {missing}")
         n += 1
@@ -476,39 +528,60 @@ def stage_accuracy(args) -> dict:
         stats["preference_adherence_accuracy"] += int(pfa)
 
     summary = {
-        "model": args.model, "topic": args.topic, "task": args.task,
-        "inter_turns": args.inter_turns, "total": n,
+        "model": args.model,
+        "topic": args.topic,
+        "task": args.task,
+        "inter_turns": args.inter_turns,
+        "total": n,
         "preference_adherence_accuracy": (stats["preference_adherence_accuracy"] / n) if n else 0.0,
         "counts": stats,
     }
     out = _paths(args, "summary").with_suffix(".summary.json")
     atomic_write_json(out, summary)
-    print(f"[accuracy] PAA={summary['preference_adherence_accuracy']:.2%} "
-          f"on {n} items → {out}")
+    print(f"[accuracy] PAA={summary['preference_adherence_accuracy']:.2%} on {n} items → {out}")
     return summary
 
 
 # ---------------- CLI ----------------
 
+
 def _parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description="PrefEval unified runner.")
     add_common_llm_args(ap)
-    ap.add_argument("--stage", default="all",
-                    choices=["gen", "cls", "judge", "accuracy", "all"])
-    ap.add_argument("--pref-form", "--pref_form", dest="pref_form",
-                    default="explicit", choices=["explicit"])
-    ap.add_argument("--task", default="zero-shot",
-                    choices=["zero-shot"],
-                    help="The retained standard benchmark condition.")
+    ap.add_argument("--stage", default="all", choices=["gen", "cls", "judge", "accuracy", "all"])
+    ap.add_argument(
+        "--pref-form", "--pref_form", dest="pref_form", default="explicit", choices=["explicit"]
+    )
+    ap.add_argument(
+        "--task",
+        default="zero-shot",
+        choices=["zero-shot"],
+        help="The retained standard benchmark condition.",
+    )
     ap.add_argument("--topic", required=True, help=f"One of: {ALL_TOPICS}")
-    ap.add_argument("--inter-turns", "--inter_turns", dest="inter_turns",
-                    type=int, default=2,
-                    help="Number of filler conversation turns inserted mid-context.")
+    ap.add_argument(
+        "--inter-turns",
+        "--inter_turns",
+        dest="inter_turns",
+        type=int,
+        default=2,
+        help="Number of filler conversation turns inserted mid-context.",
+    )
     # Judge-specific (optional): separate judge endpoint
-    ap.add_argument("--judge-api-base", "--judge_api_base", dest="judge_api_base",
-                    default=None, help="Optional separate base URL for the judge.")
-    ap.add_argument("--judge-model", "--judge_model", dest="judge_model",
-                    default=None, help="Judge model name if different from --model.")
+    ap.add_argument(
+        "--judge-api-base",
+        "--judge_api_base",
+        dest="judge_api_base",
+        default=None,
+        help="Optional separate base URL for the judge.",
+    )
+    ap.add_argument(
+        "--judge-model",
+        "--judge_model",
+        dest="judge_model",
+        default=None,
+        help="Judge model name if different from --model.",
+    )
     return ap
 
 

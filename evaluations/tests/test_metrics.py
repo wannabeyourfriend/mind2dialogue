@@ -19,10 +19,16 @@ def test_bigtom_rejects_unpaired_lengths():
 
 
 def test_prefeval_missing_judgments_cannot_count_as_success(tmp_path):
-    args = SimpleNamespace(output_dir=str(tmp_path), pref_form="explicit", task="zero-shot",
-                           topic="synthetic", model="test", inter_turns=0)
-    _paths(args, "judged_results").write_text(json.dumps([{
-        "evaluation_error_analysis": {"acknow": {"answer": "yes"}}
-    }]))
+    args = SimpleNamespace(
+        output_dir=str(tmp_path),
+        pref_form="explicit",
+        task="zero-shot",
+        topic="synthetic",
+        model="test",
+        inter_turns=0,
+    )
+    _paths(args, "judged_results").write_text(
+        json.dumps([{"evaluation_error_analysis": {"acknow": {"answer": "yes"}}}])
+    )
     with pytest.raises(ValueError, match="Incomplete judge outputs"):
         stage_accuracy(args)

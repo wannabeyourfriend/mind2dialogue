@@ -28,7 +28,9 @@ def draw_panel(ax, title, labels, base, baseline, ours, baseline_names):
 
     for row, values in enumerate(zip(base, baseline, ours, baseline_names)):
         base_score, baseline_score, our_score, baseline_name = values
-        ax.text(base_score + 1.1, row - height, f"{base_score:.1f}", va="center", fontsize=8, color=INK)
+        ax.text(
+            base_score + 1.1, row - height, f"{base_score:.1f}", va="center", fontsize=8, color=INK
+        )
         ax.text(
             baseline_score + 1.1,
             row,

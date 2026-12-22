@@ -14,7 +14,9 @@ logger = logging.getLogger("mind2dialogue")
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_PROFILES = ROOT / "data" / "refined_persona_profiles" / "summary_refined_profiles_us.jsonl"
-DEFAULT_PROMPTS = ROOT / "data" / "rewritten_prompts" / "original_rewritten_selected_prompts_us.jsonl"
+DEFAULT_PROMPTS = (
+    ROOT / "data" / "rewritten_prompts" / "original_rewritten_selected_prompts_us.jsonl"
+)
 SCENARIOS_DIR = ROOT / "data" / "deep_scenarios"
 
 QUESTION_ANSWERING_STYLES = ["personamem_mcq", "prefeval_gen", "lamp_cls"]
@@ -109,7 +111,9 @@ async def command_generate_conversations(args: argparse.Namespace) -> None:
             per[d["persona_id"]].append(d)
         prompts = [d for pid in sorted(per) for d in per[pid][: args.max_prompts]]
 
-    tasks = [(persona_map[d["persona_id"]], d) for d in prompts if d.get("persona_id") in persona_map]
+    tasks = [
+        (persona_map[d["persona_id"]], d) for d in prompts if d.get("persona_id") in persona_map
+    ]
     logger.info("[%s] %d rollouts, concurrency=%d", config.name, len(tasks), args.concurrency)
 
     llm = LLM(model=SIM_MODEL, max_concurrent=args.concurrency)
@@ -127,8 +131,13 @@ async def command_generate_conversations(args: argparse.Namespace) -> None:
             return
         try:
             session = await rollout_conversation(
-                persona, initial, prompt_id, llm,
-                max_turns=args.max_turns, min_turns=args.min_turns, config=config,
+                persona,
+                initial,
+                prompt_id,
+                llm,
+                max_turns=args.max_turns,
+                min_turns=args.min_turns,
+                config=config,
             )
             session["profile_summary"] = persona.refined_summary
             session["behavioral_metadata"] = persona.behavioral_metadata
@@ -144,12 +153,21 @@ async def command_generate_conversations(args: argparse.Namespace) -> None:
             logger.error("[%s/%s] %s: %s", config.name, persona.id, type(e).__name__, e)
 
     try:
-        await gather_bounded([lambda p=p, d=d: rollout_one(p, d) for p, d in tasks], args.concurrency)
+        await gather_bounded(
+            [lambda p=p, d=d: rollout_one(p, d) for p, d in tasks], args.concurrency
+        )
     finally:
         sft.close()
-    logger.info("[%s] done=%d skipped=%d failed=%d | conv→%s | sft→%s | %s",
-                config.name, counter["done"], counter["skipped"], counter["failed"],
-                conv_dir, sft.path, llm.stats)
+    logger.info(
+        "[%s] done=%d skipped=%d failed=%d | conv→%s | sft→%s | %s",
+        config.name,
+        counter["done"],
+        counter["skipped"],
+        counter["failed"],
+        conv_dir,
+        sft.path,
+        llm.stats,
+    )
 
 
 async def _build_scenarios(persona, llm, tmpl, config, prefix, cache_dir: Path, force: bool):
@@ -163,19 +181,31 @@ async def _build_scenarios(persona, llm, tmpl, config, prefix, cache_dir: Path, 
         return json.loads(legacy_path.read_text(encoding="utf-8"))
 
     summary = persona.refined_summary or persona.summary
-    bm = (json.dumps(persona.behavioral_metadata, indent=2, ensure_ascii=False)
-          if persona.behavioral_metadata else "N/A")
-    prompt = render(tmpl, profile_summary=summary, profile_block=summary,
-                    behavior_metadata=bm, persona_id=persona.id)
+    bm = (
+        json.dumps(persona.behavioral_metadata, indent=2, ensure_ascii=False)
+        if persona.behavioral_metadata
+        else "N/A"
+    )
+    prompt = render(
+        tmpl,
+        profile_summary=summary,
+        profile_block=summary,
+        behavior_metadata=bm,
+        persona_id=persona.id,
+    )
     data = await llm.chat_json(
-        [{"role": "system", "content": prompt},
-         {"role": "user", "content": "Generate the scenarios JSON now."}],
+        [
+            {"role": "system", "content": prompt},
+            {"role": "user", "content": "Generate the scenarios JSON now."},
+        ],
         temperature=config.scenario_constructor_temperature,
         max_tokens=config.scenario_constructor_max_tokens,
     )
     scenarios = data.get("scenarios", []) if isinstance(data, dict) else []
     for i, s in enumerate(scenarios):
-        sid = (s.get("scenario_id") or f"{persona.id}_scenario_{i}").replace("{persona_id}", persona.id)
+        sid = (s.get("scenario_id") or f"{persona.id}_scenario_{i}").replace(
+            "{persona_id}", persona.id
+        )
         s["scenario_id"] = sid if sid.startswith(f"{prefix}_") else f"{prefix}_{sid}"
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     cache_path.write_text(json.dumps(scenarios, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -193,8 +223,9 @@ async def command_generate_scenarios(args: argparse.Namespace) -> None:
     config = AblationConfig.from_name(args.ablation)
     conv_root, sft_root = _out_dirs(args.output_dir)
     constructor = _SCENARIO_CONSTRUCTORS.get(args.constructor, args.constructor)
-    prefix = _CONSTRUCTOR_PREFIX.get(constructor,
-                                     constructor.replace("simulator_", "").replace("_scenario_constructor", ""))
+    prefix = _CONSTRUCTOR_PREFIX.get(
+        constructor, constructor.replace("simulator_", "").replace("_scenario_constructor", "")
+    )
     tmpl = load_prompt(constructor)
 
     persona_map = personas_by_id(args.profiles)
@@ -209,16 +240,20 @@ async def command_generate_scenarios(args: argparse.Namespace) -> None:
     conv_dir = conv_root / run_tag
 
     logger.info("Phase 1: constructing scenarios (cache: %s)", SCENARIOS_DIR)
-    per_persona = await asyncio.gather(*[
-        _build_scenarios(p, llm, tmpl, config, prefix, SCENARIOS_DIR, args.force_reconstruct)
-        for p in personas
-    ])
+    per_persona = await asyncio.gather(
+        *[
+            _build_scenarios(p, llm, tmpl, config, prefix, SCENARIOS_DIR, args.force_reconstruct)
+            for p in personas
+        ]
+    )
 
     tasks = []
     for persona, scenarios in zip(personas, per_persona):
-        for s in (scenarios[: args.max_scenarios] if args.max_scenarios else scenarios):
+        for s in scenarios[: args.max_scenarios] if args.max_scenarios else scenarios:
             tasks.append((persona, s))
-    logger.info("Phase 2 [%s]: %d rollouts, concurrency=%d", config.name, len(tasks), args.concurrency)
+    logger.info(
+        "Phase 2 [%s]: %d rollouts, concurrency=%d", config.name, len(tasks), args.concurrency
+    )
 
     sft = JsonlWriter(sft_root / f"train_{run_tag}.jsonl")
     counter = {"done": 0, "skipped": 0, "failed": 0, "total": len(tasks)}
@@ -233,8 +268,13 @@ async def command_generate_scenarios(args: argparse.Namespace) -> None:
             return
         try:
             session = await rollout_conversation(
-                persona, initial, scenario_id, llm,
-                max_turns=args.max_turns, min_turns=args.min_turns, config=config,
+                persona,
+                initial,
+                scenario_id,
+                llm,
+                max_turns=args.max_turns,
+                min_turns=args.min_turns,
+                config=config,
             )
             session.update(
                 profile_summary=persona.refined_summary,
@@ -256,12 +296,21 @@ async def command_generate_scenarios(args: argparse.Namespace) -> None:
             logger.error("[%s/%s] %s: %s", run_tag, persona.id, type(e).__name__, e)
 
     try:
-        await gather_bounded([lambda p=p, s=s: rollout_one(p, s) for p, s in tasks], args.concurrency)
+        await gather_bounded(
+            [lambda p=p, s=s: rollout_one(p, s) for p, s in tasks], args.concurrency
+        )
     finally:
         sft.close()
-    logger.info("[%s] done=%d skipped=%d failed=%d | conv→%s | sft→%s | %s",
-                run_tag, counter["done"], counter["skipped"], counter["failed"],
-                conv_dir, sft.path, llm.stats)
+    logger.info(
+        "[%s] done=%d skipped=%d failed=%d | conv→%s | sft→%s | %s",
+        run_tag,
+        counter["done"],
+        counter["skipped"],
+        counter["failed"],
+        conv_dir,
+        sft.path,
+        llm.stats,
+    )
 
 
 def _summarize_qc(results_path: Path, summary_path: Path) -> dict:
@@ -302,15 +351,20 @@ async def command_check_quality(args: argparse.Namespace) -> None:
 
     profiles = personas_by_id(args.profiles_jsonl) if args.profiles_jsonl else {}
     if not profiles:
-        logger.warning("No profiles provided; the profile-binding check (D4) will fail for every conv.")
+        logger.warning(
+            "No profiles provided; the profile-binding check (D4) will fail for every conv."
+        )
 
     conv_files = sorted(conv_dir.rglob("*.json"))
     if args.sample:
         conv_files = conv_files[: args.sample]
     logger.info("Found %d conversation JSONs in %s", len(conv_files), conv_dir)
 
-    existing = {(r.get("persona_id", ""), r.get("scenario_id", "")) for r in read_jsonl(results_path)} \
-        if results_path.exists() else set()
+    existing = (
+        {(r.get("persona_id", ""), r.get("scenario_id", "")) for r in read_jsonl(results_path)}
+        if results_path.exists()
+        else set()
+    )
     if existing:
         logger.info("Resuming: %d existing results", len(existing))
 
@@ -351,14 +405,23 @@ async def command_check_quality(args: argparse.Namespace) -> None:
     finally:
         writer.close()
     summary = _summarize_qc(results_path, out_dir / "qc_summary.json")
-    logger.info("Done in %.1fs: scored=%d skipped=%d failed=%d | tiers=%s pass-rate=%.3f",
-                time.time() - t0, counter["done"], counter["skipped"], counter["failed"],
-                summary["tier_counts"], summary["tier_pass_rate"])
+    logger.info(
+        "Done in %.1fs: scored=%d skipped=%d failed=%d | tiers=%s pass-rate=%.3f",
+        time.time() - t0,
+        counter["done"],
+        counter["skipped"],
+        counter["failed"],
+        summary["tier_counts"],
+        summary["tier_pass_rate"],
+    )
 
 
 def _load_tier_a_keys(qc_jsonl: Path) -> set[tuple[str, str]]:
-    keys = {(r.get("persona_id", ""), r.get("scenario_id", ""))
-            for r in read_jsonl(qc_jsonl) if r.get("tier") == "A"}
+    keys = {
+        (r.get("persona_id", ""), r.get("scenario_id", ""))
+        for r in read_jsonl(qc_jsonl)
+        if r.get("tier") == "A"
+    }
     logger.info("Loaded %d Tier-A keys from %s", len(keys), qc_jsonl)
     return keys
 
@@ -366,7 +429,9 @@ def _load_tier_a_keys(qc_jsonl: Path) -> set[tuple[str, str]]:
 async def command_build_question_answering_data(args: argparse.Namespace) -> None:
     from user_simulator.data import LLM, load_json
     from user_simulator.question_answering import (
-        QuestionAnsweringStyle, generate_for_conversation, question_answering_item_to_training_line,
+        QuestionAnsweringStyle,
+        generate_for_conversation,
+        question_answering_item_to_training_line,
     )
 
     conv_dir = Path(args.conversations_dir).resolve()
@@ -374,13 +439,19 @@ async def command_build_question_answering_data(args: argparse.Namespace) -> Non
     out_dir.mkdir(parents=True, exist_ok=True)
 
     profiles = personas_by_id(args.profiles_jsonl) if args.profiles_jsonl else {}
-    tier_a = _load_tier_a_keys(Path(args.quality_control_results)) if args.quality_control_results else None
+    tier_a = (
+        _load_tier_a_keys(Path(args.quality_control_results))
+        if args.quality_control_results
+        else None
+    )
 
     conv_files = sorted(conv_dir.rglob("*.json"))
     if args.sample:
         conv_files = conv_files[: args.sample]
     styles = [QuestionAnsweringStyle(s) for s in args.styles]
-    logger.info("Found %d conversations; generating styles %s", len(conv_files), [s.value for s in styles])
+    logger.info(
+        "Found %d conversations; generating styles %s", len(conv_files), [s.value for s in styles]
+    )
 
     llm = LLM(model=args.generator_model, max_concurrent=args.concurrency, log_calls=args.log_calls)
     writers = {s: JsonlWriter(out_dir / f"{s.value}.jsonl") for s in styles}
@@ -419,9 +490,14 @@ async def command_build_question_answering_data(args: argparse.Namespace) -> Non
     finally:
         for w in writers.values():
             w.close()
-    logger.info("Done in %.1fs: items=%d convs=%d skipped=%d failed=%d",
-                time.time() - t0, counter["items"], counter["convs"],
-                counter["skipped"], counter["failed"])
+    logger.info(
+        "Done in %.1fs: items=%d convs=%d skipped=%d failed=%d",
+        time.time() - t0,
+        counter["items"],
+        counter["convs"],
+        counter["skipped"],
+        counter["failed"],
+    )
     for s, w in writers.items():
         logger.info("  %s → %s (%d lines)", s.value, w.path, w.n)
     logger.info("LLM stats: %s", llm.stats)
@@ -438,55 +514,100 @@ def build_parser() -> argparse.ArgumentParser:
     def add_common(sp):
         sp.add_argument("--concurrency", type=int, default=40, help="Max concurrent LLM calls")
 
-    sp = sub.add_parser("generate-conversations", help="Generate conversations from the rewritten persona prompts")
+    sp = sub.add_parser(
+        "generate-conversations", help="Generate conversations from the rewritten persona prompts"
+    )
     sp.add_argument("--concurrency", type=int, default=80, help="Max concurrent LLM calls")
-    sp.add_argument("--ablation", default="full",
-                    choices=["full", "no_behavior", "no_state", "oracle_profile_only"])
+    sp.add_argument(
+        "--ablation",
+        default="full",
+        choices=["full", "no_behavior", "no_state", "oracle_profile_only"],
+    )
     sp.add_argument("--max-turns", type=int, default=12)
     sp.add_argument("--min-turns", type=int, default=3)
     sp.add_argument("--persona-ids", nargs="*", help="Filter to specific persona IDs")
     sp.add_argument("--max-prompts", type=int, default=None, help="Max prompts per persona")
     sp.add_argument("--output-dir", default=None, help="Custom output directory (default: output/)")
-    sp.add_argument("--prompts-jsonl", default=None, help="Prompt JSONL (persona_id + rewritten/prompt_text)")
+    sp.add_argument(
+        "--prompts-jsonl", default=None, help="Prompt JSONL (persona_id + rewritten/prompt_text)"
+    )
     sp.add_argument("--profiles", default=None, help="Persona JSONL file or YAML directory")
     sp.set_defaults(func=command_generate_conversations)
 
-    sp = sub.add_parser("generate-scenarios", help="Construct one scenario set per persona, then generate deep dialogues")
+    sp = sub.add_parser(
+        "generate-scenarios",
+        help="Construct one scenario set per persona, then generate deep dialogues",
+    )
     add_common(sp)
-    sp.add_argument("--ablation", default="full",
-                    choices=["full", "no_behavior", "no_state", "oracle_profile_only"])
-    sp.add_argument("--constructor", default="lifelong",
-                    choices=["lifelong", "high_frequency", "affective"],
-                    help="Paper scenario family")
+    sp.add_argument(
+        "--ablation",
+        default="full",
+        choices=["full", "no_behavior", "no_state", "oracle_profile_only"],
+    )
+    sp.add_argument(
+        "--constructor",
+        default="lifelong",
+        choices=["lifelong", "high_frequency", "affective"],
+        help="Paper scenario family",
+    )
     sp.add_argument("--max-turns", type=int, default=12)
     sp.add_argument("--min-turns", type=int, default=3)
     sp.add_argument("--persona-ids", nargs="*", help="Filter to specific persona IDs")
     sp.add_argument("--max-scenarios", type=int, default=None, help="Cap scenarios per persona")
     sp.add_argument("--output-dir", default=None, help="Custom output directory (default: output/)")
-    sp.add_argument("--force-reconstruct", action="store_true", help="Regenerate scenarios even if cached")
+    sp.add_argument(
+        "--force-reconstruct", action="store_true", help="Regenerate scenarios even if cached"
+    )
     sp.add_argument("--profiles", default=None, help="Persona JSONL file or YAML directory")
     sp.set_defaults(func=command_generate_scenarios)
 
-    sp = sub.add_parser("check-quality", help="Score conversations and sort them into quality tiers A, B and C")
+    sp = sub.add_parser(
+        "check-quality", help="Score conversations and sort them into quality tiers A, B and C"
+    )
     add_common(sp)
-    sp.add_argument("--conversations-dir", required=True, help="Directory of conversation JSONs (recursive)")
-    sp.add_argument("--output-dir", default="output/quality_control/v1_demo", help="Where qc_results.jsonl + qc_summary.json go")
+    sp.add_argument(
+        "--conversations-dir", required=True, help="Directory of conversation JSONs (recursive)"
+    )
+    sp.add_argument(
+        "--output-dir",
+        default="output/quality_control/v1_demo",
+        help="Where qc_results.jsonl + qc_summary.json go",
+    )
     sp.add_argument("--profiles-jsonl", default=str(DEFAULT_PROFILES), help="JSONL of personas")
-    sp.add_argument("--skip-judges", action="store_true", help="Skip D5/D6 LLM judges (programmatic only)")
+    sp.add_argument(
+        "--skip-judges", action="store_true", help="Skip D5/D6 LLM judges (programmatic only)"
+    )
     sp.add_argument("--judge-model", default="gpt-4o-mini", help="Override JUDGE_MODEL env var")
     sp.add_argument("--sample", type=int, default=None, help="Score only the first N convs (smoke)")
     sp.add_argument("--log-calls", action="store_true", help="JSONL-log every judge call")
     sp.set_defaults(func=command_check_quality)
 
-    sp = sub.add_parser("build-question-answering-data", help="Build question answering training data from tier A conversations")
+    sp = sub.add_parser(
+        "build-question-answering-data",
+        help="Build question answering training data from tier A conversations",
+    )
     add_common(sp)
-    sp.add_argument("--conversations-dir", required=True, help="Directory of conversation JSONs (recursive)")
-    sp.add_argument("--output-dir", default="output/question_answering/v1_demo", help="Where per-style JSONL files go")
-    sp.add_argument("--quality-control-results", default=None, help="qc_results.jsonl; if given, only Tier-A convs are used")
+    sp.add_argument(
+        "--conversations-dir", required=True, help="Directory of conversation JSONs (recursive)"
+    )
+    sp.add_argument(
+        "--output-dir",
+        default="output/question_answering/v1_demo",
+        help="Where per-style JSONL files go",
+    )
+    sp.add_argument(
+        "--quality-control-results",
+        default=None,
+        help="qc_results.jsonl; if given, only Tier-A convs are used",
+    )
     sp.add_argument("--profiles-jsonl", default=str(DEFAULT_PROFILES), help="JSONL of personas")
-    sp.add_argument("--styles", nargs="+", default=QUESTION_ANSWERING_STYLES, choices=QUESTION_ANSWERING_STYLES)
+    sp.add_argument(
+        "--styles", nargs="+", default=QUESTION_ANSWERING_STYLES, choices=QUESTION_ANSWERING_STYLES
+    )
     sp.add_argument("--generator-model", default="gpt-4o-mini", help="QA generator model")
-    sp.add_argument("--sample", type=int, default=None, help="Process only the first N convs (smoke)")
+    sp.add_argument(
+        "--sample", type=int, default=None, help="Process only the first N convs (smoke)"
+    )
     sp.add_argument("--log-calls", action="store_true")
     sp.set_defaults(func=command_build_question_answering_data)
 

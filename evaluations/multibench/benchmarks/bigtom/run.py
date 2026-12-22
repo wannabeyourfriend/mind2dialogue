@@ -10,6 +10,7 @@ with a content-match fallback.
 Parallelized across items; both-condition runs also report paired TB & FB accuracy.
 Forward Action is not implemented in this retained adapter.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -35,6 +36,7 @@ def _find_csv(user_path: str | None) -> Path:
         return p
     # default: repo data symlink
     from ...core import benchmark_data_dir
+
     root = benchmark_data_dir("bigtom")
     # upstream structure: data/bigtom/bigtom.csv
     cand = root / "bigtom" / "bigtom.csv"
@@ -69,13 +71,15 @@ def _prepare_items(rows: list[list[str]], condition: str, instruction: str, seed
         answer_key = "a)" if answers[0] == true_ans else "b)"
         mcq_q = f"{question}\nChoose one of the following:\na){answers[0]}\nb){answers[1]}"
         prompt = f"{instruction}\n\nStory: {story}\nQuestion: {mcq_q}\nAnswer:"
-        items.append({
-            "prompt": prompt,
-            "story": story,
-            "question": question,
-            "true_answer": true_ans,
-            "answer_key": answer_key,
-        })
+        items.append(
+            {
+                "prompt": prompt,
+                "story": story,
+                "question": question,
+                "true_answer": true_ans,
+                "answer_key": answer_key,
+            }
+        )
     return items
 
 
@@ -92,9 +96,10 @@ def _score(predicted: str, true_answer: str, answer_key: str) -> bool:
 def _parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description="BigToM Forward Belief MCQ (parallel).")
     add_common_llm_args(ap)
-    ap.add_argument("--csv", default=None, help="Path to bigtom.csv (default: data/bigtom/bigtom/bigtom.csv).")
-    ap.add_argument("--condition", default="both",
-                    choices=["true_belief", "false_belief", "both"])
+    ap.add_argument(
+        "--csv", default=None, help="Path to bigtom.csv (default: data/bigtom/bigtom/bigtom.csv)."
+    )
+    ap.add_argument("--condition", default="both", choices=["true_belief", "false_belief", "both"])
     return ap
 
 
@@ -119,24 +124,29 @@ def _run_condition(client, rows, condition, instruction, args, out_dir):
             pred_str = pred
             is_correct = _score(pred, it["true_answer"], it["answer_key"])
         correct += int(is_correct)
-        predictions.append({
-            "story": it["story"][:100],
-            "question": it["question"],
-            "true_answer": it["true_answer"],
-            "predicted": pred_str,
-            "correct": is_correct,
-        })
+        predictions.append(
+            {
+                "story": it["story"][:100],
+                "question": it["question"],
+                "true_answer": it["true_answer"],
+                "predicted": pred_str,
+                "correct": is_correct,
+            }
+        )
 
     total = len(predictions)
     accuracy = correct / max(total, 1)
     model_safe = args.model.replace("/", "_")
-    atomic_write_json(out_dir / f"results_{model_safe}_{condition}.json", {
-        "model": args.model,
-        "condition": condition,
-        "accuracy": accuracy,
-        "correct": correct,
-        "total": total,
-    })
+    atomic_write_json(
+        out_dir / f"results_{model_safe}_{condition}.json",
+        {
+            "model": args.model,
+            "condition": condition,
+            "accuracy": accuracy,
+            "correct": correct,
+            "total": total,
+        },
+    )
     atomic_write_json(out_dir / f"predictions_{model_safe}_{condition}.json", predictions)
     print(f"BigTom {condition}: accuracy={accuracy:.2%} ({correct}/{total})")
     return predictions
@@ -163,8 +173,7 @@ def main(argv: list[str] | None = None) -> int:
     client = client_from_args(args)
     conditions = ["true_belief", "false_belief"] if args.condition == "both" else [args.condition]
     predictions = {
-        c: _run_condition(client, rows, c, instruction, args, out_dir)
-        for c in conditions
+        c: _run_condition(client, rows, c, instruction, args, out_dir) for c in conditions
     }
     summary = {
         "model": args.model,

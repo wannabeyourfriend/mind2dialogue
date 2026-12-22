@@ -91,7 +91,9 @@ async def test_personamem_mcq_builder_and_renderer():
         "The user is a civil engineer who values precise, code-grounded "
         "advice. Option referencing AASHTO matches that. Final Answer: A",
     )
-    item = await generate_for_conversation(_persona(), _session(), QuestionAnsweringStyle.PERSONAMEM_MULTIPLE_CHOICE, fake)
+    item = await generate_for_conversation(
+        _persona(), _session(), QuestionAnsweringStyle.PERSONAMEM_MULTIPLE_CHOICE, fake
+    )
     assert item is not None
     assert item.style is QuestionAnsweringStyle.PERSONAMEM_MULTIPLE_CHOICE
     assert item.options is not None and len(item.options) == 4
@@ -138,8 +140,12 @@ async def test_personamem_mcq_deterministic_shuffle():
     fake2.queue("question_answering_personamem", payload)
     fake1.queue("question_answering_multiple_choice_reasoning", "reasoning. Final Answer: A")
     fake2.queue("question_answering_multiple_choice_reasoning", "reasoning. Final Answer: A")
-    item1 = await generate_for_conversation(_persona(), _session(), QuestionAnsweringStyle.PERSONAMEM_MULTIPLE_CHOICE, fake1)
-    item2 = await generate_for_conversation(_persona(), _session(), QuestionAnsweringStyle.PERSONAMEM_MULTIPLE_CHOICE, fake2)
+    item1 = await generate_for_conversation(
+        _persona(), _session(), QuestionAnsweringStyle.PERSONAMEM_MULTIPLE_CHOICE, fake1
+    )
+    item2 = await generate_for_conversation(
+        _persona(), _session(), QuestionAnsweringStyle.PERSONAMEM_MULTIPLE_CHOICE, fake2
+    )
     assert item1.correct_letter == item2.correct_letter
     assert item1.options == item2.options
 
@@ -161,8 +167,13 @@ async def test_personamem_mcq_appends_final_answer_if_missing():
             }
         ),
     )
-    fake.queue("question_answering_multiple_choice_reasoning", "Just some reasoning without the canonical final-answer line.")
-    item = await generate_for_conversation(_persona(), _session(), QuestionAnsweringStyle.PERSONAMEM_MULTIPLE_CHOICE, fake)
+    fake.queue(
+        "question_answering_multiple_choice_reasoning",
+        "Just some reasoning without the canonical final-answer line.",
+    )
+    item = await generate_for_conversation(
+        _persona(), _session(), QuestionAnsweringStyle.PERSONAMEM_MULTIPLE_CHOICE, fake
+    )
     assert item is not None
     assert f"Final Answer: {item.correct_letter}" in item.answer_text
 
@@ -185,7 +196,9 @@ async def test_personamem_mcq_falls_back_when_reasoning_call_fails():
         ),
     )
 
-    item = await generate_for_conversation(_persona(), _session(), QuestionAnsweringStyle.PERSONAMEM_MULTIPLE_CHOICE, fake)
+    item = await generate_for_conversation(
+        _persona(), _session(), QuestionAnsweringStyle.PERSONAMEM_MULTIPLE_CHOICE, fake
+    )
     assert item is not None
     assert item.extra.get("has_cot") is False
     assert item.answer_text == f"Final Answer: {item.correct_letter}"
@@ -195,7 +208,9 @@ async def test_personamem_mcq_falls_back_when_reasoning_call_fails():
 async def test_personamem_mcq_missing_keys_returns_none():
     fake = FakeLLM()
     fake.queue("question_answering_personamem", json.dumps({"user_query": "q", "correct": "x"}))
-    item = await generate_for_conversation(_persona(), _session(), QuestionAnsweringStyle.PERSONAMEM_MULTIPLE_CHOICE, fake)
+    item = await generate_for_conversation(
+        _persona(), _session(), QuestionAnsweringStyle.PERSONAMEM_MULTIPLE_CHOICE, fake
+    )
     assert item is None
 
 
@@ -213,7 +228,9 @@ async def test_prefeval_gen_builder_and_renderer():
             }
         ),
     )
-    item = await generate_for_conversation(_persona(), _session(), QuestionAnsweringStyle.PREFEVAL_GENERATION, fake)
+    item = await generate_for_conversation(
+        _persona(), _session(), QuestionAnsweringStyle.PREFEVAL_GENERATION, fake
+    )
     assert item is not None
     line = question_answering_item_to_training_line(item, _session())
     msgs = line["messages"]
@@ -240,7 +257,9 @@ async def test_prefeval_drops_when_response_does_not_acknowledge():
             }
         ),
     )
-    item = await generate_for_conversation(_persona(), _session(), QuestionAnsweringStyle.PREFEVAL_GENERATION, fake)
+    item = await generate_for_conversation(
+        _persona(), _session(), QuestionAnsweringStyle.PREFEVAL_GENERATION, fake
+    )
     assert item is None
 
 
@@ -259,7 +278,9 @@ async def test_prefeval_keeps_via_token_overlap_fallback():
             }
         ),
     )
-    item = await generate_for_conversation(_persona(), _session(), QuestionAnsweringStyle.PREFEVAL_GENERATION, fake)
+    item = await generate_for_conversation(
+        _persona(), _session(), QuestionAnsweringStyle.PREFEVAL_GENERATION, fake
+    )
 
     assert item is not None
 
@@ -285,7 +306,9 @@ async def test_lamp_cls_builder_and_renderer():
             }
         ),
     )
-    item = await generate_for_conversation(_persona(), _session(), QuestionAnsweringStyle.LAMP_CLASSIFICATION, fake)
+    item = await generate_for_conversation(
+        _persona(), _session(), QuestionAnsweringStyle.LAMP_CLASSIFICATION, fake
+    )
     assert item is not None
     assert item.answer_text == "structural_engineering"
 
@@ -311,5 +334,7 @@ async def test_lamp_too_few_items_returns_none():
             }
         ),
     )
-    item = await generate_for_conversation(_persona(), _session(), QuestionAnsweringStyle.LAMP_CLASSIFICATION, fake)
+    item = await generate_for_conversation(
+        _persona(), _session(), QuestionAnsweringStyle.LAMP_CLASSIFICATION, fake
+    )
     assert item is None
