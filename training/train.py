@@ -167,8 +167,8 @@ def train(cfg):
     data_path = Path(cfg["data"])
     if not data_path.is_file():
         raise FileNotFoundError(
-            f"Training data not found: {data_path}. Supply your training file; "
-            "the exact 8,244-example paper mixture is not bundled."
+            f"Training data not found: {data_path}. Download the paper's "
+            "mixture as shown in training/README.md, or set `data` to your own file."
         )
     os.environ.setdefault("UNSLOTH_RETURN_LOGITS", "1")
 

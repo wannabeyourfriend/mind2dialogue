@@ -13,11 +13,13 @@ From this directory, on a CUDA machine:
 
 ```bash
 uv sync
+uv run hf download wannabeyourfriend-hf/mind2dialogue \
+  --repo-type dataset --include "data/training_mixture/*" --local-dir .
 uv run python train.py --config configs/qwen25_7b_instruct_mix_v6_r64_lr2e-4.yaml
 uv run python train_peft.py --config configs/qwen3_8b_state_access.yaml
 ```
 
-Set `data` in the configuration to your training file first. `model` accepts a Hugging Face model ID or a local path. Outputs go to `outputs/<run_name>/`: the adapter in `final/`, and `run_meta.json` with the configuration, data SHA-256, example count, and assistant-turn distribution. Nothing is logged to an external service by default.
+The download provides the exact 8,244-example mixture behind the main results. For the other configurations, set `data` to your training file first. `model` accepts a Hugging Face model ID or a local path. Outputs go to `outputs/<run_name>/`: the adapter in `final/`, and `run_meta.json` with the configuration, data SHA-256, example count, and assistant-turn distribution. Nothing is logged to an external service by default.
 
 ## Configurations
 
@@ -34,7 +36,7 @@ For the state-access study, build the data with `mind2dialogue build-state-acces
 
 ## What is not included
 
-- **The exact training files.** The 8,244-example mixture contains 3,312 dialogue and 4,932 QA examples (2,052 persona-memory multiple choice, 1,442 open-ended preference, and 1,438 preference classification). The Hugging Face release contains dialogues only, so training on it does not reproduce the paper's runs.
+- **The training files of the state-access and 7B/14B studies.**
 - **The Llama and OLMo configurations** and the data-fraction manifests.
 - **Model weights.**
 

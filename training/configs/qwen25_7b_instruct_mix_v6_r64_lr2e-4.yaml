@@ -1,9 +1,7 @@
-# Historical Qwen mix_v6 hyperparameters used for the paper-aligned recipe.
-# Supply this data file yourself; the exact paper mixture is not bundled.
-# Counts alone do not establish that a replacement dataset reproduces the paper.
+# Main-results recipe. The README shows how to download the training mixture.
 run_name: qwen25_7b_instruct_mix_v6_r64_lr2e-4
 model: Qwen/Qwen2.5-7B-Instruct
-data: data/mix_v6_conv_qa.parquet
+data: data/training_mixture/train-00000-of-00001.parquet
 output_dir: outputs
 
 max_seq_length: 16384

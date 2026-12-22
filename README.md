@@ -102,11 +102,13 @@ uv run mind2dialogue build-state-access-data \
 
 ### 5. Train
 
-Set `data` in the config to your training file, then:
+Download the paper's training mixture and train on it:
 
 ```bash
 cd training
 uv sync
+uv run hf download wannabeyourfriend-hf/mind2dialogue \
+  --repo-type dataset --include "data/training_mixture/*" --local-dir .
 uv run python train.py --config configs/qwen25_7b_instruct_mix_v6_r64_lr2e-4.yaml
 ```
 
@@ -139,8 +141,8 @@ Generated data is written under `output/`; change it with `--output-dir`.
 ## Notes
 
 - Rerun a command to resume it. Finished items are skipped, and a run with failed items exits with an error.
-- Personas, prompts, and scenario seeds are in [`data/`](data/README.md). The 7,570 released dialogues are on [Hugging Face](https://huggingface.co/datasets/wannabeyourfriend-hf/mind2dialogue).
-- Not included: the exact 8,244-example training mixture, model weights, the Llama and OLMo configs, and adapters for PersonaMem-v1, ToMi, implicit PrefEval, ALOE, and MultiChallenge.
+- Personas, prompts, and scenario seeds are in [`data/`](data/README.md). The 7,570 dialogues and the 8,244-example training mixture are on [Hugging Face](https://huggingface.co/datasets/wannabeyourfriend-hf/mind2dialogue).
+- Not included: model weights, the Llama and OLMo configs, and adapters for PersonaMem-v1, ToMi, implicit PrefEval, ALOE, and MultiChallenge.
 - All personas and mental states are synthetic. The state is a simulation variable, not a measurement of a real person.
 - To run the tests: `uv sync --extra dev`, then `uv run pytest`.
 

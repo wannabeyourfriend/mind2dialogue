@@ -13,4 +13,4 @@ The local scenarios are a subset of the 1,757 conversation-linked scenario seeds
 
 Rewritten prompts retain the original upstream prompt text and source identifier for provenance. Their sources and licenses are listed in the [prompt README](rewritten_prompts/README.md#sources-and-licenses).
 
-The commands never write to this directory: `generate-scenarios` saves new scenarios under its `--output-dir`. The [main README](../README.md) shows how to use these inputs. The exact 8,244-example training mixture and its QA examples are not included.
+The commands never write to this directory: `generate-scenarios` saves new scenarios under its `--output-dir`. The [main README](../README.md) shows how to use these inputs. The 8,244-example training mixture, including its QA examples, is the `training_mixture` config of the Hugging Face dataset.

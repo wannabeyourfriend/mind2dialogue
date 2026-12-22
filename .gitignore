@@ -50,3 +50,7 @@ ref-paper/
 
 # misc artifacts of stage-1 prep that shouldn't be committed
 data/behavior_modes/yaml/
+
+# downloaded training data
+/training/data/
+/training/.cache/

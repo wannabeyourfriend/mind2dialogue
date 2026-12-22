@@ -28,6 +28,6 @@ def test_training_formats_preserve_messages(tmp_path):
     assert trainer.read_training_rows(parquet) == rows
 
 
-def test_missing_paper_mixture_fails_before_loading_model(tmp_path):
-    with pytest.raises(FileNotFoundError, match="not bundled"):
+def test_missing_data_fails_before_loading_model(tmp_path):
+    with pytest.raises(FileNotFoundError, match="training/README.md"):
         trainer.train({"data": str(tmp_path / "missing.parquet")})
