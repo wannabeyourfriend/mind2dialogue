@@ -10,6 +10,7 @@ import asyncio
 import json
 import logging
 import os
+import re
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -84,13 +85,17 @@ class LLM:
         json_mode=False,
         return_thinking=False,
         call_type: str = "chat",
+        seed: int | None = None,
     ) -> str | tuple[str, str]:
-        """Send a chat request. If return_thinking=True, returns (content, thinking) tuple."""
-        is_gpt5 = "gpt-5" in self.model.lower()
+        """Send a chat request. If return_thinking=True, returns (content, thinking) tuple.
+
+        GPT-5 and later accept only their default temperature, so it is not sent to them.
+        """
+        is_reasoning_gpt = re.search(r"gpt-([5-9]|\d\d)", self.model.lower())
         async with self.sem:
             for attempt in range(1, self.retries + 1):
                 try:
-                    if is_gpt5:
+                    if is_reasoning_gpt:
                         kw = dict(
                             model=self.model, messages=messages, max_completion_tokens=max_tokens
                         )
@@ -103,6 +108,8 @@ class LLM:
                         )
                     if json_mode:
                         kw["response_format"] = {"type": "json_object"}
+                    if seed is not None:
+                        kw["seed"] = seed
                     t0 = time.time()
                     r = await self.client.chat.completions.create(**kw)
                     elapsed = time.time() - t0

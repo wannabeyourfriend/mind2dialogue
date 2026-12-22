@@ -72,6 +72,7 @@ class FakeLLM:
         json_mode: bool = False,
         return_thinking: bool = False,
         call_type: str = "chat",
+        seed: int | None = None,
     ):
         q = self._queues.get(call_type)
         if not q:

@@ -422,6 +422,67 @@ async def command_build_question_answering_data(args: argparse.Namespace) -> Non
     _exit_on_failures(counter["failed"], len(conv_files) * len(styles), "items")
 
 
+async def command_build_state_access_data(args: argparse.Namespace) -> None:
+    from user_simulator.data import LLM, load_json, read_jsonl
+    from user_simulator.state_access import (
+        STATE_SOURCES,
+        build_matched_examples,
+        build_requests,
+        generate_reply,
+        passes_checks,
+        reply_key,
+    )
+
+    out_dir = Path(args.output_dir).resolve()
+    replies_path = out_dir / "teacher_replies.jsonl"
+    personas = personas_by_id(args.profiles_jsonl)
+    sessions = []
+    for path in _conversation_files(Path(args.conversations_dir).resolve(), args.sample):
+        session = load_json(path)
+        if session["ablation"] not in ("full", "no_behavior"):
+            raise SystemExit(f"{path} has no user states; use --ablation full or no_behavior.")
+        if await passes_checks(session, personas.get(session["persona_id"])):
+            sessions.append(session)
+    if not sessions:
+        raise SystemExit("No conversation passes the programmatic quality checks.")
+    logger.info("Using %d conversations that pass the programmatic checks", len(sessions))
+
+    replies = {}
+    if replies_path.exists():
+        replies = {reply_key(r): r["reply"] for r in read_jsonl(replies_path)}
+    requests = [r for r in build_requests(sessions) if reply_key(r) not in replies]
+    logger.info("Teacher replies: %d cached, %d to generate", len(replies), len(requests))
+
+    llm = LLM(model=args.teacher_model, max_concurrent=args.concurrency, log_calls=args.log_calls)
+    writer = JsonlWriter(replies_path)
+    failed = 0
+
+    async def generate_one(request: dict) -> None:
+        nonlocal failed
+        try:
+            reply = await generate_reply(request, llm)
+        except Exception as e:  # noqa: BLE001
+            failed += 1
+            logger.error("%s: %s: %s", reply_key(request), type(e).__name__, e)
+            return
+        replies[reply_key(request)] = reply
+        record = {k: request[k] for k in ("persona_id", "prompt_id", "turn", "state_source")}
+        await writer.write({**record, "teacher_model": llm.model, "reply": reply})
+
+    try:
+        await gather_bounded([lambda r=r: generate_one(r) for r in requests], args.concurrency)
+    finally:
+        writer.close()
+    _exit_on_failures(failed, len(requests), "teacher replies")
+
+    examples = await build_matched_examples(sessions, replies, personas)
+    for source in STATE_SOURCES:
+        path = out_dir / f"train_{source}_state.jsonl"
+        with open(path, "w", encoding="utf-8") as f:
+            f.writelines(json.dumps(row, ensure_ascii=False) + "\n" for row in examples[source])
+        logger.info("%s: %d conversations", path, len(examples[source]))
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="mind2dialogue",
@@ -538,6 +599,19 @@ def build_parser() -> argparse.ArgumentParser:
         help="QA formats to build",
     )
     sp.add_argument("--generator-model", default="gpt-4o-mini", help="QA generator model")
+
+    sp = add_command(
+        "build-state-access-data",
+        command_build_state_access_data,
+        "Rewrite assistant replies with the user's own state, no state, or another user's state",
+    )
+    add_conversation_args(sp)
+    sp.add_argument(
+        "--output-dir",
+        default=str(ROOT / "output" / "state_access"),
+        help="Where the teacher replies and the three matched training files go",
+    )
+    sp.add_argument("--teacher-model", default="gpt-6-luna", help="Teacher model")
 
     return p
 

@@ -1,4 +1,4 @@
-"""Simulator-component controls from Mind2Dialogue Table 8."""
+"""Simulator-component controls for the paper's ablation study."""
 
 from dataclasses import dataclass
 
