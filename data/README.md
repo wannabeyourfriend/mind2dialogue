@@ -9,8 +9,8 @@ The checked-in inputs are restricted to personas and seeds represented in the re
 | [`rewritten_prompts/`](rewritten_prompts/README.md) | 1,240 seeds across 62 US personas; every `(persona_id, prompt_id)` matches a released rewritten-query dialogue |
 | `deep_scenarios/` | 911 scenario seeds in 188 cached files: 871 lifelong and 40 affective; all scenario IDs occur in the released dialogues |
 
-The local scenario cache is a subset of the 1,757 conversation-linked scenario seeds available on Hugging Face. A scenario seed can produce several dialogues, so seed counts differ from conversation counts. The paper's analysis subset contains 6,330 deep-scenario conversations; the broader release adds 1,240 rewritten-query dialogues.
+The local scenarios are a subset of the 1,757 conversation-linked scenario seeds available on Hugging Face. A scenario seed can produce several dialogues, so seed counts differ from conversation counts. The paper's analysis subset contains 6,330 deep-scenario conversations; the broader release adds 1,240 rewritten-query dialogues.
 
-Rewritten prompts retain the original upstream prompt text and source identifier for provenance. The raw upstream staging collection is omitted because it is not required to run these seeds.
+Rewritten prompts retain the original upstream prompt text and source identifier for provenance. Their sources and licenses are listed in the [prompt README](rewritten_prompts/README.md#sources-and-licenses).
 
-Use `uv run python mind2dialogue.py --help` from the repository root. The [main README](../README.md) shows generation and quality-control commands. The exact 8,244-example paper training mixture and its QA artifacts are not included in this cleaned release.
+The commands never write to this directory: `generate-scenarios` saves new scenarios under its `--output-dir`. The [main README](../README.md) shows how to use these inputs. The exact 8,244-example training mixture and its QA examples are not included.

@@ -1,7 +1,8 @@
 cff-version: 1.2.0
-title: "Mind2Dialogue: Training Human-Aware Language Models by Simulating User Mental States"
+title: "Mind2Dialogue: Training Human-Aware Language Models through Shared-State User Simulation"
 message: "If you use this code or the released data, please cite our paper."
 type: software
+version: 0.2.0
 authors:
   - family-names: "Wang"
     given-names: "Zixuan"
@@ -42,8 +43,8 @@ authors:
   - family-names: "Wang"
     given-names: "Zhen"
 preferred-citation:
-  type: article
-  title: "Mind2Dialogue: Training Human-Aware Language Models by Simulating User Mental States"
+  type: conference-paper
+  title: "Mind2Dialogue: Training Human-Aware Language Models through Shared-State User Simulation"
   authors:
     - family-names: "Wang"
       given-names: "Zixuan"
@@ -83,10 +84,11 @@ preferred-citation:
       given-names: "Zhiting"
     - family-names: "Wang"
       given-names: "Zhen"
-  year: 2026
-  journal: "arXiv"
-  doi: "10.48550/arXiv.2609.15972"
-  url: "https://arxiv.org/abs/2609.15972v1"
+  year: 2027
+  collection-title: "International Conference on Learning Representations (ICLR)"
+  conference:
+    name: "International Conference on Learning Representations (ICLR)"
+  url: "https://arxiv.org/abs/2609.15972"
 repository-code: "https://github.com/wannabeyourfriend/mind2dialogue"
 url: "https://wannabeyourfriend.github.io/mind2dialogue/"
 license: MIT
