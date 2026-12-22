@@ -125,3 +125,32 @@ def test_released_profiles_load(country):
     path = mind2dialogue.DEFAULT_PROFILES.with_name(f"summary_refined_profiles_{country}.jsonl")
     personas = data.load_personas(path)
     assert personas and all(p.refined_summary and p.behavioral_metadata for p in personas)
+
+
+QA_ARGS = ["build-question-answering-data", "--conversations-dir", "samples", "--sample", "1"]
+
+
+def test_rerunning_qa_construction_adds_no_duplicates(tmp_path, cli_llm):
+    item = {
+        "preference": "I prefer short answers.",
+        "question": "How should I plan my week?",
+        "assistant_response": "Since you prefer short answers: pick three priorities.",
+        "acknowledge_quote": "Since you prefer short answers",
+    }
+    cli_llm.queue("question_answering_prefeval", json.dumps(item))
+    argv = [*QA_ARGS, "--styles", "prefeval_gen", "--output-dir", str(tmp_path)]
+    mind2dialogue.main(argv)
+    mind2dialogue.main(argv)
+    assert len(data.read_jsonl(tmp_path / "prefeval_gen.jsonl")) == 1
+
+
+def test_failed_qa_requests_exit_with_an_error(tmp_path, cli_llm):
+    with pytest.raises(SystemExit, match="3 of 3 items failed"):
+        mind2dialogue.main([*QA_ARGS, "--output-dir", str(tmp_path)])
+
+
+def test_failed_judge_calls_are_not_recorded_as_scores(tmp_path, cli_llm):
+    argv = ["check-quality", "--conversations-dir", "samples", "--output-dir", str(tmp_path)]
+    with pytest.raises(SystemExit, match="2 of 2 conversations failed"):
+        mind2dialogue.main(argv)
+    assert data.read_jsonl(tmp_path / "qc_results.jsonl") == []

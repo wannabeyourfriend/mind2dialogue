@@ -152,8 +152,10 @@ async def _build_personamem_multiple_choice(
             max_tokens=1500,
             call_type="question_answering_personamem",
         )
-    except Exception as e:
-        logger.warning("personamem_mcq generation failed for %s/%s: %s", persona_id, scenario_id, e)
+    except json.JSONDecodeError as e:
+        logger.warning(
+            "personamem_mcq returned invalid JSON for %s/%s: %s", persona_id, scenario_id, e
+        )
         return None
 
     required = ("user_query", "correct", "stereotypical", "random", "generic")
@@ -231,8 +233,10 @@ async def _build_prefeval_gen(
             max_tokens=1500,
             call_type="question_answering_prefeval",
         )
-    except Exception as e:
-        logger.warning("prefeval_gen generation failed for %s/%s: %s", persona_id, scenario_id, e)
+    except json.JSONDecodeError as e:
+        logger.warning(
+            "prefeval_gen returned invalid JSON for %s/%s: %s", persona_id, scenario_id, e
+        )
         return None
 
     required = ("preference", "question", "assistant_response")
@@ -295,8 +299,8 @@ async def _build_lamp_cls(
             max_tokens=1200,
             call_type="question_answering_lamp",
         )
-    except Exception as e:
-        logger.warning("lamp_cls generation failed for %s/%s: %s", persona_id, scenario_id, e)
+    except json.JSONDecodeError as e:
+        logger.warning("lamp_cls returned invalid JSON for %s/%s: %s", persona_id, scenario_id, e)
         return None
 
     required = ("task_family", "profile_items", "query", "target")

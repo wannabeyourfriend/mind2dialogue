@@ -371,7 +371,14 @@ async def command_build_question_answering_data(args: argparse.Namespace) -> Non
     styles = [QuestionAnsweringStyle(s) for s in args.styles]
 
     llm = LLM(model=args.generator_model, max_concurrent=args.concurrency, log_calls=args.log_calls)
-    writers = {s: JsonlWriter(out_dir / f"{s.value}.jsonl") for s in styles}
+    paths = {s: out_dir / f"{s.value}.jsonl" for s in styles}
+    built = {
+        (style, row["metadata"]["persona_id"], row["metadata"]["scenario_id"])
+        for style, path in paths.items()
+        if path.exists()
+        for row in read_jsonl(path)
+    }
+    writers = {s: JsonlWriter(path) for s, path in paths.items()}
     counter: Counter[str] = Counter()
 
     async def process_one(path: Path) -> None:
@@ -387,6 +394,9 @@ async def command_build_question_answering_data(args: argparse.Namespace) -> Non
             return
         counter["convs"] += 1
         for style in styles:
+            if (style, pid, sid) in built:
+                counter["skipped"] += 1
+                continue
             try:
                 item = await generate_for_conversation(personas.get(pid), session, style, llm)
             except Exception as e:  # noqa: BLE001
